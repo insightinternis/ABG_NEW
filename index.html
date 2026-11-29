@@ -1,0 +1,1962 @@
+<!DOCTYPE html>
+<html lang="id" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <title>ABG Pro Clinical — Arterial Blood Gas Analyzer</title>
+    <!-- ===== PWA ===== -->
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="theme-color" content="#0a192f">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="ABG Pro">
+    <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+    <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        navy: {
+                            850: '#0f233c',
+                            900: '#0a192f',
+                            950: '#060f1d',
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .tabular-nums {
+            font-variant-numeric: tabular-nums;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.22s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-navy-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200 pb-24 md:pb-10">
+
+    <!-- ================= HEADER ================= -->
+    <header class="sticky top-0 z-40 bg-gradient-to-r from-navy-900 via-navy-850 to-teal-900 text-white shadow-lg border-b border-teal-700/30">
+        <div class="max-w-5xl mx-auto px-4 py-2.5 flex items-center justify-between gap-2">
+            <!-- Left: Custom ABG Pro Clinical SVG Medallion Logo + Title & Author -->
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-full flex-shrink-0 drop-shadow-[0_4px_10px_rgba(0,0,0,0.35)] hover:scale-105 transition-transform duration-200">
+                    <svg class="w-full h-full" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ABG Pro Clinical Logo">
+                        <defs>
+                            <radialGradient id="hdrMedalBg" cx="40%" cy="35%" r="65%">
+                                <stop offset="0%" stop-color="#ffffff"/>
+                                <stop offset="75%" stop-color="#f1f5f9"/>
+                                <stop offset="100%" stop-color="#cbd5e1"/>
+                            </radialGradient>
+                            <linearGradient id="hdrCobaltGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#2563eb"/>
+                                <stop offset="50%" stop-color="#1d4ed8"/>
+                                <stop offset="100%" stop-color="#1e3a8a"/>
+                            </linearGradient>
+                            <linearGradient id="hdrTealWave" x1="0%" y1="0%" x2="100%" y2="0%">
+                                <stop offset="0%" stop-color="#14b8a6"/>
+                                <stop offset="50%" stop-color="#2dd4bf"/>
+                                <stop offset="100%" stop-color="#0d9488"/>
+                            </linearGradient>
+                            <radialGradient id="hdrBloodDrop" cx="38%" cy="32%" r="68%">
+                                <stop offset="0%" stop-color="#ef4444"/>
+                                <stop offset="45%" stop-color="#b91c1c"/>
+                                <stop offset="85%" stop-color="#7f1d1d"/>
+                                <stop offset="100%" stop-color="#450a0a"/>
+                            </radialGradient>
+                            <filter id="hdrEmboss" x="-15%" y="-15%" width="130%" height="130%">
+                                <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#0f172a" flood-opacity="0.32"/>
+                            </filter>
+                        </defs>
+
+                        <!-- White Circular Medallion -->
+                        <circle cx="100" cy="100" r="96" fill="url(#hdrMedalBg)" stroke="#e2e8f0" stroke-width="2"/>
+                        <!-- 3D Cobalt-Blue Rim -->
+                        <circle cx="100" cy="100" r="88" fill="none" stroke="url(#hdrCobaltGrad)" stroke-width="7.5" filter="url(#hdrEmboss)"/>
+                        <circle cx="100" cy="100" r="84.5" fill="none" stroke="#60a5fa" stroke-width="1" opacity="0.6"/>
+
+                        <!-- Turquoise Pulse / ECG Wave with Circuit Nodes -->
+                        <g filter="url(#hdrEmboss)">
+                            <path d="M46 57 H64 L71 45 L77 65 L86 57 H91 L98 33 L106 72 L114 43 L121 57 H130 L135 49 L140 62 L145 57 H156"
+                                  stroke="url(#hdrTealWave)" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <circle cx="46" cy="57" r="5" fill="#14b8a6" stroke="#0f766e" stroke-width="1.5"/>
+                            <circle cx="46" cy="57" r="2" fill="#ffffff"/>
+                            <circle cx="77" cy="65" r="4.5" fill="#14b8a6" stroke="#0f766e" stroke-width="1.5"/>
+                            <circle cx="77" cy="65" r="1.8" fill="#ffffff"/>
+                            <circle cx="135" cy="49" r="4.5" fill="#14b8a6" stroke="#0f766e" stroke-width="1.5"/>
+                            <circle cx="135" cy="49" r="1.8" fill="#ffffff"/>
+                            <circle cx="140" cy="62" r="4" fill="#14b8a6" stroke="#0f766e" stroke-width="1.5"/>
+                            <circle cx="156" cy="57" r="5" fill="#14b8a6" stroke="#0f766e" stroke-width="1.5"/>
+                            <circle cx="156" cy="57" r="2" fill="#ffffff"/>
+                        </g>
+
+                        <!-- Bold Royal-Blue Typography: ABG PRO CLINICAL -->
+                        <g filter="url(#hdrEmboss)">
+                            <text x="100" y="114" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-weight="900" font-size="54" letter-spacing="1.5" fill="url(#hdrCobaltGrad)" stroke="#1e3a8a" stroke-width="0.8">ABG</text>
+                        </g>
+                        <g filter="url(#hdrEmboss)">
+                            <text x="100" y="135" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-weight="800" font-size="16.5" letter-spacing="1.4" fill="url(#hdrCobaltGrad)">PRO CLINICAL</text>
+                        </g>
+
+                        <!-- Glossy Ruby-Red Blood Drop with Blue Outline -->
+                        <g filter="url(#hdrEmboss)">
+                            <path d="M100 143 C100 143 85 160.5 85 170.5 C85 178.8 91.7 185.5 100 185.5 C108.3 185.5 115 178.8 115 170.5 C115 160.5 100 143 100 143 Z"
+                                  fill="url(#hdrBloodDrop)" stroke="url(#hdrCobaltGrad)" stroke-width="3.2" stroke-linejoin="round"/>
+                            <path d="M97 151 C93 157 90 163 90.5 169 C92.5 166 95.5 163.5 98.5 162 Z" fill="#ffffff" opacity="0.65"/>
+                            <path d="M94 173 L100 177 L106 172" stroke="#fca5a5" stroke-width="1.2" stroke-linecap="round" opacity="0.7"/>
+                            <circle cx="94" cy="173" r="1.5" fill="#fecaca"/>
+                            <circle cx="100" cy="177" r="1.5" fill="#fecaca"/>
+                            <circle cx="106" cy="172" r="1.5" fill="#fecaca"/>
+                        </g>
+                    </svg>
+                </div>
+                <div class="min-w-0">
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white truncate">
+                            ABG Pro Clinical
+                        </h1>
+                        <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-teal-500/20 text-teal-200 border border-teal-400/30">
+                            Analyzer
+                        </span>
+                    </div>
+                    <p class="text-[11px] sm:text-xs font-medium text-teal-200/95 truncate flex items-center gap-1">
+                        <svg class="w-3 h-3 text-emerald-400 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"/>
+                        </svg>
+                        <span>Created by dr. Puguh Widagdo, SpPD</span>
+                    </p>
+                </div>
+            </div>
+
+            <!-- Right: Language Switcher & Dark/Light Mode Toggle -->
+            <div class="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
+                <button type="button" id="langToggleBtn" onclick="toggleLanguage()" class="px-2.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 text-xs font-semibold text-white border border-white/15 transition flex items-center gap-1.5" title="Ganti Bahasa / Switch Language">
+                    <svg class="w-4 h-4 text-teal-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129"/>
+                    </svg>
+                    <span id="langBadgeText">ID</span>
+                </button>
+
+                <button type="button" id="themeToggleBtn" onclick="toggleTheme()" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 text-white border border-white/15 transition" aria-label="Toggle Dark Mode">
+                    <svg id="sunIcon" class="w-4 h-4 sm:w-5 sm:h-5 text-amber-300 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+                    </svg>
+                    <svg id="moonIcon" class="w-4 h-4 sm:w-5 sm:h-5 text-teal-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Desktop Top Navigation Tabs -->
+        <div class="hidden md:block bg-navy-950/60 border-t border-white/10">
+            <div class="max-w-5xl mx-auto px-4 flex gap-2 py-2">
+                <button type="button" onclick="switchTab('basic')" id="desk-tab-basic" class="desk-tab flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/></svg>
+                    <span data-i18n="tab_basic">Basic ABG</span>
+                </button>
+                <button type="button" onclick="switchTab('advanced')" id="desk-tab-advanced" class="desk-tab flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+                    <span data-i18n="tab_advanced">Advanced ABG</span>
+                </button>
+                <button type="button" onclick="switchTab('settings')" id="desk-tab-settings" class="desk-tab flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                    <span data-i18n="tab_settings">Setting & Info</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ================= MAIN CONTAINER ================= -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-5 space-y-6">
+
+        <!-- Toast Banner -->
+        <div id="toastBanner" class="hidden fixed top-20 right-4 left-4 md:left-auto md:w-96 z-50 p-3.5 rounded-2xl shadow-xl border flex items-center gap-3 transition-all duration-300">
+            <div id="toastIcon" class="flex-shrink-0"></div>
+            <p id="toastMessage" class="text-sm font-medium flex-1"></p>
+            <button type="button" onclick="hideToast()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+        </div>
+
+        <!-- ==========================================================
+             TAB 1: BASIC ABG
+             ========================================================== -->
+        <section id="view-basic" class="tab-view space-y-5 animate-fade-in">
+            <!-- Intro Banner -->
+            <div class="bg-gradient-to-r from-teal-700 to-navy-900 rounded-2xl p-4 sm:p-5 text-white shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-lg font-bold flex items-center gap-2" data-i18n="basic_title">Analisis AGD Dasar (Basic ABG)</h2>
+                    <p class="text-xs sm:text-sm text-teal-100 mt-1" data-i18n="basic_subtitle">
+                        Evaluasi cepat gangguan asam-basa primer dan status kompensasi berdasarkan nilai pH, PaCO₂, dan HCO₃⁻.
+                    </p>
+                </div>
+                <button type="button" onclick="openRefModal()" class="self-start sm:self-center px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-semibold text-white border border-white/20 transition flex items-center gap-1.5 flex-shrink-0">
+                    <svg class="w-4 h-4 text-emerald-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+                    <span data-i18n="btn_reference">Panduan & Rumus</span>
+                </button>
+            </div>
+
+            <!-- Quick Fill Clinical Presets -->
+            <div class="bg-white dark:bg-navy-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+                <div class="flex items-center justify-between mb-2.5">
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400" data-i18n="quick_cases">Contoh Kasus Klinis Cepat:</span>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <button type="button" onclick="fillPreset('basic', 'met_acid')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-teal-50 text-teal-700 hover:bg-teal-100 dark:bg-teal-950/60 dark:text-teal-300 border border-teal-200 dark:border-teal-800/60 transition" data-i18n="case_met_acid">Kasus 1: Asidosis Metabolik (pH 7.21, PaCO2 34, HCO3 21)</button>
+                    <button type="button" onclick="fillPreset('basic', 'resp_acid_comp')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 dark:bg-indigo-950/60 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800/60 transition" data-i18n="case_resp_acid">Kasus 3: Asidosis Respiratorik Kronis</button>
+                    <button type="button" onclick="fillPreset('basic', 'resp_alk')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-sky-50 text-sky-700 hover:bg-sky-100 dark:bg-sky-950/60 dark:text-sky-300 border border-sky-200 dark:border-sky-800/60 transition" data-i18n="case_resp_alk">Alkalosis Respiratorik Akut</button>
+                    <button type="button" onclick="fillPreset('basic', 'mixed')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-50 text-amber-700 hover:bg-amber-100 dark:bg-amber-950/60 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60 transition" data-i18n="case_mixed">Asidosis Campuran</button>
+                    <button type="button" onclick="fillPreset('basic', 'normal')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60 transition" data-i18n="case_normal">Normal</button>
+                </div>
+            </div>
+
+            <!-- Input Cards Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <!-- pH Input -->
+                <div class="bg-white dark:bg-navy-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm focus-within:ring-2 focus-within:ring-teal-500 transition">
+                    <div class="flex justify-between items-center mb-1.5">
+                        <label for="basic_ph" class="text-sm font-bold text-navy-900 dark:text-white">pH</label>
+                        <span class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">7.35 – 7.45</span>
+                    </div>
+                    <input type="text" inputmode="decimal" id="basic_ph" placeholder="7.21" class="w-full text-2xl font-mono font-bold tabular-nums bg-slate-50 dark:bg-navy-950 text-slate-900 dark:text-white rounded-xl px-3.5 py-3 border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-teal-500">
+                    <p class="text-[11px] text-slate-400 mt-1.5" data-i18n="unit_ph">Skala logaritmik [H⁺] (Normal: 7.35–7.45)</p>
+                </div>
+
+                <!-- PaCO2 Input -->
+                <div class="bg-white dark:bg-navy-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm focus-within:ring-2 focus-within:ring-teal-500 transition">
+                    <div class="flex justify-between items-center mb-1.5">
+                        <label for="basic_paco2" class="text-sm font-bold text-navy-900 dark:text-white">PaCO₂</label>
+                        <span class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">35 – 45 mmHg</span>
+                    </div>
+                    <input type="text" inputmode="decimal" id="basic_paco2" placeholder="34" class="w-full text-2xl font-mono font-bold tabular-nums bg-slate-50 dark:bg-navy-950 text-slate-900 dark:text-white rounded-xl px-3.5 py-3 border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-teal-500">
+                    <p class="text-[11px] text-slate-400 mt-1.5" data-i18n="unit_paco2">Komponen Respiratorik (mmHg)</p>
+                </div>
+
+                <!-- HCO3 Input -->
+                <div class="bg-white dark:bg-navy-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm focus-within:ring-2 focus-within:ring-teal-500 transition">
+                    <div class="flex justify-between items-center mb-1.5">
+                        <label for="basic_hco3" class="text-sm font-bold text-navy-900 dark:text-white">HCO₃⁻</label>
+                        <span class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">22 – 26 mEq/L</span>
+                    </div>
+                    <input type="text" inputmode="decimal" id="basic_hco3" placeholder="21" class="w-full text-2xl font-mono font-bold tabular-nums bg-slate-50 dark:bg-navy-950 text-slate-900 dark:text-white rounded-xl px-3.5 py-3 border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-teal-500">
+                    <p class="text-[11px] text-slate-400 mt-1.5" data-i18n="unit_hco3">Komponen Metabolik (mEq/L)</p>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="grid grid-cols-2 gap-3">
+                <button type="button" onclick="calculateBasicABG()" class="py-3.5 px-5 rounded-2xl bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-500 hover:to-emerald-500 active:scale-[0.99] text-white font-bold text-sm sm:text-base shadow-md shadow-teal-600/20 flex items-center justify-center gap-2 transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    <span data-i18n="btn_calculate">Hitung / Calculate</span>
+                </button>
+                <button type="button" onclick="clearBasicABG()" class="py-3.5 px-5 rounded-2xl bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 active:scale-[0.99] text-slate-700 dark:text-slate-200 font-bold text-sm sm:text-base flex items-center justify-center gap-2 transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                    <span data-i18n="btn_clear">Reset / Clear</span>
+                </button>
+            </div>
+
+            <!-- Basic ABG Result Container -->
+            <div id="basicResultContainer" class="hidden space-y-4 animate-fade-in"></div>
+        </section>
+
+
+        <!-- ==========================================================
+             TAB 2: ADVANCED ABG
+             ========================================================== -->
+        <section id="view-advanced" class="tab-view hidden space-y-5 animate-fade-in">
+            <!-- Intro Banner -->
+            <div class="bg-gradient-to-r from-navy-900 via-navy-850 to-teal-800 rounded-2xl p-4 sm:p-5 text-white shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h2 class="text-lg font-bold" data-i18n="adv_title">Analisis AGD Lanjutan (Advanced ABG)</h2>
+                        <span class="px-2 py-0.5 text-[10px] font-bold uppercase rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">ATS Standard</span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-200 mt-1" data-i18n="adv_subtitle">
+                        Menghitung Expected Compensation (Winter & Akut/Kronis), Anion Gap, Albumin-Corrected AG (Figge), serta Delta-Delta Ratio (ΔAG/ΔHCO₃⁻).
+                    </p>
+                </div>
+                <button type="button" onclick="openRefModal()" class="self-start sm:self-center px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-semibold text-white border border-white/20 transition flex items-center gap-1.5 flex-shrink-0">
+                    <svg class="w-4 h-4 text-emerald-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+                    <span data-i18n="btn_reference">Panduan & Rumus</span>
+                </button>
+            </div>
+
+            <!-- Advanced Quick Cases -->
+            <div class="bg-white dark:bg-navy-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+                <span class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2.5" data-i18n="adv_quick_cases">Simulasi Kasus Kompleks:</span>
+                <div class="flex flex-wrap gap-2">
+                    <button type="button" onclick="fillPreset('adv', 'dka')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-rose-50 text-rose-700 hover:bg-rose-100 dark:bg-rose-950/60 dark:text-rose-300 border border-rose-200 dark:border-rose-800/60 transition" data-i18n="case_dka">Kasus 2: HAGMA + Ketoasidosis</button>
+                    <button type="button" onclick="fillPreset('adv', 'sepsis_resp')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-50 text-amber-700 hover:bg-amber-100 dark:bg-amber-950/60 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60 transition" data-i18n="case_sepsis">HAGMA + Alkalosis Resp.</button>
+                    <button type="button" onclick="fillPreset('adv', 'nagma')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-teal-50 text-teal-700 hover:bg-teal-100 dark:bg-teal-950/60 dark:text-teal-300 border border-teal-200 dark:border-teal-800/60 transition" data-i18n="case_nagma">Diare Berat (NAGMA)</button>
+                    <button type="button" onclick="fillPreset('adv', 'hypoalb')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-purple-50 text-purple-700 hover:bg-purple-100 dark:bg-purple-950/60 dark:text-purple-300 border border-purple-200 dark:border-purple-800/60 transition" data-i18n="case_hypoalb">Hipoalbuminemia + HAGMA Tersembunyi</button>
+                </div>
+            </div>
+
+            <!-- 6 Input Cards Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                <!-- pH -->
+                <div class="bg-white dark:bg-navy-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm focus-within:ring-2 focus-within:ring-teal-500 transition">
+                    <div class="flex justify-between items-center mb-1.5">
+                        <label for="adv_ph" class="text-sm font-bold text-navy-900 dark:text-white">pH <span class="text-rose-500">*</span></label>
+                        <span class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">7.35 – 7.45</span>
+                    </div>
+                    <input type="text" inputmode="decimal" id="adv_ph" placeholder="7.21" class="w-full text-xl font-mono font-bold tabular-nums bg-slate-50 dark:bg-navy-950 text-slate-900 dark:text-white rounded-xl px-3.5 py-2.5 border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-teal-500">
+                </div>
+
+                <!-- PaCO2 -->
+                <div class="bg-white dark:bg-navy-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm focus-within:ring-2 focus-within:ring-teal-500 transition">
+                    <div class="flex justify-between items-center mb-1.5">
+                        <label for="adv_paco2" class="text-sm font-bold text-navy-900 dark:text-white">PaCO₂ <span class="text-rose-500">*</span></label>
+                        <span class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">35 – 45 mmHg</span>
+                    </div>
+                    <input type="text" inputmode="decimal" id="adv_paco2" placeholder="23" class="w-full text-xl font-mono font-bold tabular-nums bg-slate-50 dark:bg-navy-950 text-slate-900 dark:text-white rounded-xl px-3.5 py-2.5 border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-teal-500">
+                </div>
+
+                <!-- HCO3 -->
+                <div class="bg-white dark:bg-navy-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm focus-within:ring-2 focus-within:ring-teal-500 transition">
+                    <div class="flex justify-between items-center mb-1.5">
+                        <label for="adv_hco3" class="text-sm font-bold text-navy-900 dark:text-white">HCO₃⁻ <span class="text-rose-500">*</span></label>
+                        <span class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">22 – 26 mEq/L</span>
+                    </div>
+                    <input type="text" inputmode="decimal" id="adv_hco3" placeholder="9" class="w-full text-xl font-mono font-bold tabular-nums bg-slate-50 dark:bg-navy-950 text-slate-900 dark:text-white rounded-xl px-3.5 py-2.5 border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-teal-500">
+                </div>
+
+                <!-- Sodium -->
+                <div class="bg-white dark:bg-navy-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm focus-within:ring-2 focus-within:ring-teal-500 transition">
+                    <div class="flex justify-between items-center mb-1.5">
+                        <label for="adv_na" class="text-sm font-bold text-navy-900 dark:text-white">Sodium (Na⁺) <span class="text-rose-500">*</span></label>
+                        <span class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">135 – 145 mEq/L</span>
+                    </div>
+                    <input type="text" inputmode="decimal" id="adv_na" placeholder="136" class="w-full text-xl font-mono font-bold tabular-nums bg-slate-50 dark:bg-navy-950 text-slate-900 dark:text-white rounded-xl px-3.5 py-2.5 border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-teal-500">
+                </div>
+
+                <!-- Chloride -->
+                <div class="bg-white dark:bg-navy-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm focus-within:ring-2 focus-within:ring-teal-500 transition">
+                    <div class="flex justify-between items-center mb-1.5">
+                        <label for="adv_cl" class="text-sm font-bold text-navy-900 dark:text-white">Chloride (Cl⁻) <span class="text-rose-500">*</span></label>
+                        <span class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">95 – 105 mEq/L</span>
+                    </div>
+                    <input type="text" inputmode="decimal" id="adv_cl" placeholder="100" class="w-full text-xl font-mono font-bold tabular-nums bg-slate-50 dark:bg-navy-950 text-slate-900 dark:text-white rounded-xl px-3.5 py-2.5 border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-teal-500">
+                </div>
+
+                <!-- Albumin (Optional, default 4.0) -->
+                <div class="bg-white dark:bg-navy-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm focus-within:ring-2 focus-within:ring-teal-500 transition">
+                    <div class="flex justify-between items-center mb-1.5">
+                        <label for="adv_alb" class="text-sm font-bold text-navy-900 dark:text-white">Albumin <span class="text-[11px] font-normal text-teal-600 dark:text-teal-400" data-i18n="optional_tag">(Opsional)</span></label>
+                        <span class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">3.5 – 5.5 g/dL</span>
+                    </div>
+                    <input type="text" inputmode="decimal" id="adv_alb" placeholder="4.0" class="w-full text-xl font-mono font-bold tabular-nums bg-slate-50 dark:bg-navy-950 text-slate-900 dark:text-white rounded-xl px-3.5 py-2.5 border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-teal-500">
+                    <p class="text-[11px] text-slate-400 mt-1" data-i18n="alb_default_note">Default 4.0 g/dL jika dikosongkan</p>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="grid grid-cols-2 gap-3">
+                <button type="button" onclick="calculateAdvancedABG()" class="py-3.5 px-5 rounded-2xl bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-500 hover:to-emerald-500 active:scale-[0.99] text-white font-bold text-sm sm:text-base shadow-md shadow-teal-600/20 flex items-center justify-center gap-2 transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    <span data-i18n="btn_calculate_adv">Analisis Lengkap</span>
+                </button>
+                <button type="button" onclick="clearAdvancedABG()" class="py-3.5 px-5 rounded-2xl bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 active:scale-[0.99] text-slate-700 dark:text-slate-200 font-bold text-sm sm:text-base flex items-center justify-center gap-2 transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                    <span data-i18n="btn_clear">Reset / Clear</span>
+                </button>
+            </div>
+
+            <!-- Advanced Result Container -->
+            <div id="advResultContainer" class="hidden space-y-5 animate-fade-in"></div>
+        </section>
+
+
+        <!-- ==========================================================
+             TAB 3: SETTING & INFO
+             ========================================================== -->
+        <section id="view-settings" class="tab-view hidden space-y-5 animate-fade-in">
+            <!-- Language & Anion Gap Threshold Card -->
+            <div class="bg-white dark:bg-navy-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+                <h2 class="text-base font-bold text-navy-900 dark:text-white flex items-center gap-2">
+                    <svg class="w-5 h-5 text-teal-600 dark:text-teal-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
+                    <span data-i18n="settings_title">Pengaturan Aplikasi</span>
+                </h2>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <!-- Language Selector -->
+                    <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-navy-950 border border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-2">
+                        <div>
+                            <p class="text-sm font-semibold text-slate-800 dark:text-slate-100" data-i18n="setting_lang_label">Bahasa / Language</p>
+                            <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="setting_lang_sub">Ubah bahasa antarmuka & interpretasi</p>
+                        </div>
+                        <select id="settingsLangSelect" onchange="setLanguage(this.value)" class="px-3 py-2 rounded-xl bg-white dark:bg-navy-900 border border-slate-300 dark:border-slate-700 text-sm font-semibold text-navy-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-teal-500">
+                            <option value="id">Bahasa Indonesia</option>
+                            <option value="en">English</option>
+                        </select>
+                    </div>
+
+                    <!-- Anion Gap Reference Upper Limit -->
+                    <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-navy-950 border border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-2">
+                        <div>
+                            <p class="text-sm font-semibold text-slate-800 dark:text-slate-100" data-i18n="setting_ag_label">Batas Normal Anion Gap</p>
+                            <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="setting_ag_sub">Standar tanpa K⁺ (&lt;12) atau dengan K⁺ (&lt;16)</p>
+                        </div>
+                        <select id="agThresholdSelect" onchange="updateAGThreshold(this.value)" class="px-3 py-2 rounded-xl bg-white dark:bg-navy-900 border border-slate-300 dark:border-slate-700 text-sm font-semibold text-navy-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-teal-500">
+                            <option value="12">&lt; 12 mEq/L (Std)</option>
+                            <option value="16">&lt; 16 mEq/L</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Normal Value Reference Table Card -->
+            <div class="bg-white dark:bg-navy-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+                <div class="bg-gradient-to-r from-navy-900 to-teal-800 px-5 py-3.5 text-white flex items-center justify-between">
+                    <h3 class="text-base font-bold flex items-center gap-2">
+                        <svg class="w-5 h-5 text-emerald-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/></svg>
+                        <span data-i18n="normal_values_title">Nilai Rujukan Normal (Normal Values)</span>
+                    </h3>
+                </div>
+                <div class="divide-y divide-slate-100 dark:divide-slate-800">
+                    <div class="px-5 py-3 flex justify-between items-center">
+                        <span class="font-semibold text-sm text-slate-700 dark:text-slate-200">pH</span>
+                        <span class="font-mono font-bold text-sm text-teal-700 dark:text-teal-300 bg-teal-50 dark:bg-teal-950/60 px-3 py-1 rounded-lg">7.35 – 7.45</span>
+                    </div>
+                    <div class="px-5 py-3 flex justify-between items-center">
+                        <span class="font-semibold text-sm text-slate-700 dark:text-slate-200">PaCO₂</span>
+                        <span class="font-mono font-bold text-sm text-teal-700 dark:text-teal-300 bg-teal-50 dark:bg-teal-950/60 px-3 py-1 rounded-lg">35 – 45 mmHg</span>
+                    </div>
+                    <div class="px-5 py-3 flex justify-between items-center">
+                        <span class="font-semibold text-sm text-slate-700 dark:text-slate-200">HCO₃⁻</span>
+                        <span class="font-mono font-bold text-sm text-teal-700 dark:text-teal-300 bg-teal-50 dark:bg-teal-950/60 px-3 py-1 rounded-lg">22 – 26 mEq/L</span>
+                    </div>
+                    <div class="px-5 py-3 flex justify-between items-center">
+                        <span class="font-semibold text-sm text-slate-700 dark:text-slate-200">Sodium (Na⁺)</span>
+                        <span class="font-mono font-bold text-sm text-teal-700 dark:text-teal-300 bg-teal-50 dark:bg-teal-950/60 px-3 py-1 rounded-lg">135 – 145 mEq/L</span>
+                    </div>
+                    <div class="px-5 py-3 flex justify-between items-center">
+                        <span class="font-semibold text-sm text-slate-700 dark:text-slate-200">Chloride (Cl⁻)</span>
+                        <span class="font-mono font-bold text-sm text-teal-700 dark:text-teal-300 bg-teal-50 dark:bg-teal-950/60 px-3 py-1 rounded-lg">95 – 105 mEq/L</span>
+                    </div>
+                    <div class="px-5 py-3 flex justify-between items-center">
+                        <span class="font-semibold text-sm text-slate-700 dark:text-slate-200">Albumin</span>
+                        <span class="font-mono font-bold text-sm text-teal-700 dark:text-teal-300 bg-teal-50 dark:bg-teal-950/60 px-3 py-1 rounded-lg">3.5 – 5.5 g/dL</span>
+                    </div>
+                    <div class="px-5 py-3 flex justify-between items-center">
+                        <div>
+                            <span class="font-semibold text-sm text-slate-700 dark:text-slate-200">Anion Gap (AG)</span>
+                            <p class="text-[11px] text-slate-400" data-i18n="ag_note_setting">Rumus: Na⁺ - (Cl⁻ + HCO₃⁻)</p>
+                        </div>
+                        <span id="normalAgBadge" class="font-mono font-bold text-sm text-teal-700 dark:text-teal-300 bg-teal-50 dark:bg-teal-950/60 px-3 py-1 rounded-lg">&lt; 12 mEq/L</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Clinical Information & Disclaimer Card -->
+            <div class="bg-white dark:bg-navy-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+                <div class="bg-slate-100 dark:bg-navy-850 px-5 py-3.5 border-b border-slate-200 dark:border-slate-800">
+                    <h3 class="text-base font-bold text-navy-900 dark:text-white flex items-center gap-2">
+                        <svg class="w-5 h-5 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        <span data-i18n="info_title">Informasi Klinis & Disclaimer</span>
+                    </h3>
+                </div>
+                <div class="p-5 space-y-4">
+                    <!-- App Profile & Brand Logo Identity Card -->
+                    <div class="p-4 rounded-2xl bg-gradient-to-br from-slate-50 via-teal-50/40 to-blue-50/50 dark:from-navy-950 dark:via-navy-900 dark:to-teal-950/30 border border-slate-200/90 dark:border-slate-800 flex flex-col sm:flex-row items-center gap-4 text-center sm:text-left">
+                        <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-full flex-shrink-0 drop-shadow-md">
+                            <svg class="w-full h-full" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ABG Pro Clinical Emblem">
+                                <defs>
+                                    <radialGradient id="infoMedalBg" cx="40%" cy="35%" r="65%">
+                                        <stop offset="0%" stop-color="#ffffff"/>
+                                        <stop offset="75%" stop-color="#f1f5f9"/>
+                                        <stop offset="100%" stop-color="#cbd5e1"/>
+                                    </radialGradient>
+                                    <linearGradient id="infoCobaltGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" stop-color="#2563eb"/>
+                                        <stop offset="50%" stop-color="#1d4ed8"/>
+                                        <stop offset="100%" stop-color="#1e3a8a"/>
+                                    </linearGradient>
+                                    <linearGradient id="infoTealWave" x1="0%" y1="0%" x2="100%" y2="0%">
+                                        <stop offset="0%" stop-color="#14b8a6"/>
+                                        <stop offset="50%" stop-color="#2dd4bf"/>
+                                        <stop offset="100%" stop-color="#0d9488"/>
+                                    </linearGradient>
+                                    <radialGradient id="infoBloodDrop" cx="38%" cy="32%" r="68%">
+                                        <stop offset="0%" stop-color="#ef4444"/>
+                                        <stop offset="45%" stop-color="#b91c1c"/>
+                                        <stop offset="85%" stop-color="#7f1d1d"/>
+                                        <stop offset="100%" stop-color="#450a0a"/>
+                                    </radialGradient>
+                                    <filter id="infoEmboss" x="-15%" y="-15%" width="130%" height="130%">
+                                        <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#0f172a" flood-opacity="0.28"/>
+                                    </filter>
+                                </defs>
+                                <circle cx="100" cy="100" r="96" fill="url(#infoMedalBg)" stroke="#e2e8f0" stroke-width="2"/>
+                                <circle cx="100" cy="100" r="88" fill="none" stroke="url(#infoCobaltGrad)" stroke-width="7.5" filter="url(#infoEmboss)"/>
+                                <circle cx="100" cy="100" r="84.5" fill="none" stroke="#60a5fa" stroke-width="1" opacity="0.6"/>
+                                <g filter="url(#infoEmboss)">
+                                    <path d="M46 57 H64 L71 45 L77 65 L86 57 H91 L98 33 L106 72 L114 43 L121 57 H130 L135 49 L140 62 L145 57 H156"
+                                          stroke="url(#infoTealWave)" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
+                                    <circle cx="46" cy="57" r="5" fill="#14b8a6" stroke="#0f766e" stroke-width="1.5"/>
+                                    <circle cx="46" cy="57" r="2" fill="#ffffff"/>
+                                    <circle cx="77" cy="65" r="4.5" fill="#14b8a6" stroke="#0f766e" stroke-width="1.5"/>
+                                    <circle cx="77" cy="65" r="1.8" fill="#ffffff"/>
+                                    <circle cx="135" cy="49" r="4.5" fill="#14b8a6" stroke="#0f766e" stroke-width="1.5"/>
+                                    <circle cx="135" cy="49" r="1.8" fill="#ffffff"/>
+                                    <circle cx="140" cy="62" r="4" fill="#14b8a6" stroke="#0f766e" stroke-width="1.5"/>
+                                    <circle cx="156" cy="57" r="5" fill="#14b8a6" stroke="#0f766e" stroke-width="1.5"/>
+                                    <circle cx="156" cy="57" r="2" fill="#ffffff"/>
+                                </g>
+                                <g filter="url(#infoEmboss)">
+                                    <text x="100" y="114" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-weight="900" font-size="54" letter-spacing="1.5" fill="url(#infoCobaltGrad)" stroke="#1e3a8a" stroke-width="0.8">ABG</text>
+                                </g>
+                                <g filter="url(#infoEmboss)">
+                                    <text x="100" y="135" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-weight="800" font-size="16.5" letter-spacing="1.4" fill="url(#infoCobaltGrad)">PRO CLINICAL</text>
+                                </g>
+                                <g filter="url(#infoEmboss)">
+                                    <path d="M100 143 C100 143 85 160.5 85 170.5 C85 178.8 91.7 185.5 100 185.5 C108.3 185.5 115 178.8 115 170.5 C115 160.5 100 143 100 143 Z"
+                                          fill="url(#infoBloodDrop)" stroke="url(#infoCobaltGrad)" stroke-width="3.2" stroke-linejoin="round"/>
+                                    <path d="M97 151 C93 157 90 163 90.5 169 C92.5 166 95.5 163.5 98.5 162 Z" fill="#ffffff" opacity="0.65"/>
+                                    <path d="M94 173 L100 177 L106 172" stroke="#fca5a5" stroke-width="1.2" stroke-linecap="round" opacity="0.7"/>
+                                    <circle cx="94" cy="173" r="1.5" fill="#fecaca"/>
+                                    <circle cx="100" cy="177" r="1.5" fill="#fecaca"/>
+                                    <circle cx="106" cy="172" r="1.5" fill="#fecaca"/>
+                                </g>
+                            </svg>
+                        </div>
+                        <div class="space-y-1.5">
+                            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-teal-100 text-teal-800 dark:bg-teal-950 dark:text-teal-300 border border-teal-200 dark:border-teal-800">
+                                <span>Arterial Blood Gas Clinical Engine</span>
+                            </div>
+                            <h4 class="text-lg font-extrabold text-navy-900 dark:text-white">ABG Pro Clinical</h4>
+                            <p class="text-sm font-semibold text-teal-700 dark:text-teal-300">Created by dr. Puguh Widagdo, SpPD</p>
+                            <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="app_profile_desc">
+                                Kalkulator & Sistem Pendukung Keputusan Klinis Analisis Gas Darah (Basic & Advanced Acid-Base Interpretation).
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="space-y-3 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                        <div class="flex items-start gap-2.5">
+                            <span class="w-1.5 h-1.5 rounded-full bg-teal-500 mt-2 flex-shrink-0"></span>
+                            <p data-i18n="info_p1">Aplikasi ini dirancang untuk membantu tenaga medis dalam menganalisis hasil Analisis Gas Darah (AGD / Arterial Blood Gas) secara sistematis, cepat, dan akurat.</p>
+                        </div>
+                        <div class="flex items-start gap-2.5">
+                            <span class="w-1.5 h-1.5 rounded-full bg-teal-500 mt-2 flex-shrink-0"></span>
+                            <p data-i18n="info_p2">Meskipun kalkulator ini memberikan analisis gangguan primer, kompensasi yang diharapkan, koreksi albumin, serta rasio delta-delta, anamnesis dan pemeriksaan fisik pasien tetap krusial untuk interpretasi klinis yang tepat.</p>
+                        </div>
+                        <div class="flex items-start gap-2.5">
+                            <span class="w-1.5 h-1.5 rounded-full bg-amber-500 mt-2 flex-shrink-0"></span>
+                            <p class="font-medium text-slate-800 dark:text-slate-200" data-i18n="info_p3">Untuk supervisi medis dan edukasi klinis; bukan pengganti penilaian klinis dokter. Seluruh hasil perhitungan wajib diverifikasi ulang sesuai kondisi klinis pasien.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Guideline Reference Card & Modal Trigger -->
+            <div class="bg-gradient-to-r from-navy-900 to-teal-900 rounded-2xl p-5 text-white shadow-md flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <div class="space-y-1">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-300" data-i18n="ref_badge">Referensi Medis Utama</span>
+                    <h4 class="text-base font-bold">American Thoracic Society (ATS) — Interpretation of ABGs</h4>
+                    <p class="text-xs text-slate-300 break-all">https://site.thoracic.org/assemblies/cc/clinical-education/interpretation-of-abgs</p>
+                </div>
+                <div class="flex flex-wrap gap-2 w-full sm:w-auto">
+                    <button type="button" onclick="openRefModal()" class="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-navy-950 font-bold text-xs transition text-center" data-i18n="btn_view_formulas">
+                        Lihat Ringkasan Rumus
+                    </button>
+                    <a href="https://site.thoracic.org/assemblies/cc/clinical-education/interpretation-of-abgs" target="_blank" rel="noopener noreferrer" class="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-semibold text-xs border border-white/20 transition text-center flex items-center justify-center gap-1.5">
+                        <span data-i18n="btn_open_ats">Buka Situs ATS</span>
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Footer Credits -->
+            <div class="text-center py-3 text-xs text-slate-400 dark:text-slate-500">
+                ABG Pro Clinical • Created by <strong class="text-slate-600 dark:text-slate-300">dr. Puguh Widagdo, SpPD</strong>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ================= MOBILE BOTTOM NAVIGATION BAR ================= -->
+    <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-navy-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 shadow-[0_-4px_20px_rgba(0,0,0,0.06)]">
+        <div class="grid grid-cols-3 h-16 max-w-lg mx-auto">
+            <button type="button" onclick="switchTab('basic')" id="mob-tab-basic" class="mob-tab flex flex-col items-center justify-center gap-1 text-xs font-semibold transition">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/></svg>
+                <span data-i18n="tab_basic">Basic ABG</span>
+            </button>
+            <button type="button" onclick="switchTab('advanced')" id="mob-tab-advanced" class="mob-tab flex flex-col items-center justify-center gap-1 text-xs font-semibold transition">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+                <span data-i18n="tab_advanced">Advanced ABG</span>
+            </button>
+            <button type="button" onclick="switchTab('settings')" id="mob-tab-settings" class="mob-tab flex flex-col items-center justify-center gap-1 text-xs font-semibold transition">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                <span data-i18n="tab_settings">Setting & Info</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- ================= CLINICAL REFERENCE & FORMULAS MODAL ================= -->
+    <div id="refModal" class="hidden fixed inset-0 z-50 bg-navy-950/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white dark:bg-navy-900 rounded-3xl max-w-2xl w-full border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden my-auto animate-fade-in">
+            <!-- Modal Header -->
+            <div class="bg-gradient-to-r from-navy-900 to-teal-800 px-6 py-4 text-white flex items-center justify-between">
+                <div>
+                    <h3 class="text-lg font-bold" data-i18n="modal_ref_title">Guideline & Rumus Interpretasi AGD</h3>
+                    <p class="text-xs text-teal-200">American Thoracic Society (ATS) Clinical Reference</p>
+                </div>
+                <button type="button" onclick="closeRefModal()" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="p-6 max-h-[75vh] overflow-y-auto space-y-5 text-sm text-slate-700 dark:text-slate-300">
+                <!-- Step 1: Expected Compensation -->
+                <div class="space-y-2">
+                    <h4 class="font-bold text-navy-900 dark:text-teal-300 text-base">1. Expected Compensation Formulas</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div class="p-3 rounded-xl bg-slate-50 dark:bg-navy-950 border border-slate-200 dark:border-slate-800">
+                            <p class="font-bold text-xs text-teal-700 dark:text-teal-400 uppercase">Asidosis Metabolik (Winter)</p>
+                            <p class="font-mono text-xs mt-1 font-semibold">Expected PaCO₂ = (1.5 × HCO₃⁻) + 8 ± 2</p>
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-50 dark:bg-navy-950 border border-slate-200 dark:border-slate-800">
+                            <p class="font-bold text-xs text-teal-700 dark:text-teal-400 uppercase">Alkalosis Metabolik</p>
+                            <p class="font-mono text-xs mt-1 font-semibold">Expected PaCO₂ = 40 + 0.7 × (HCO₃⁻ - 24) ± 5</p>
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-50 dark:bg-navy-950 border border-slate-200 dark:border-slate-800">
+                            <p class="font-bold text-xs text-sky-700 dark:text-sky-400 uppercase">Asidosis Respiratorik</p>
+                            <p class="font-mono text-xs mt-1"><strong>Akut:</strong> 24 + 0.1 × (PaCO₂ - 40) ± 2</p>
+                            <p class="font-mono text-xs mt-0.5"><strong>Kronis:</strong> 24 + 0.35 × (PaCO₂ - 40) ± 2</p>
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-50 dark:bg-navy-950 border border-slate-200 dark:border-slate-800">
+                            <p class="font-bold text-xs text-sky-700 dark:text-sky-400 uppercase">Alkalosis Respiratorik</p>
+                            <p class="font-mono text-xs mt-1"><strong>Akut:</strong> 24 - 0.2 × (40 - PaCO₂) ± 2</p>
+                            <p class="font-mono text-xs mt-0.5"><strong>Kronis:</strong> 24 - 0.4 × (40 - PaCO₂) ± 2</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 2: Anion Gap & Figge -->
+                <div class="space-y-2">
+                    <h4 class="font-bold text-navy-900 dark:text-teal-300 text-base">2. Anion Gap & Albumin Correction (Figge)</h4>
+                    <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-navy-950 border border-slate-200 dark:border-slate-800 space-y-1.5 font-mono text-xs">
+                        <p><strong>Anion Gap (AG)</strong> = Na⁺ - (Cl⁻ + HCO₃⁻)</p>
+                        <p><strong>Corrected AG</strong> = AG + 2.5 × (4.0 - Albumin [g/dL])</p>
+                    </div>
+                </div>
+
+                <!-- Step 3: Delta-Delta Ratio -->
+                <div class="space-y-2">
+                    <h4 class="font-bold text-navy-900 dark:text-teal-300 text-base">3. Delta-Delta Ratio (ΔAG / ΔHCO₃⁻)</h4>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 font-mono">ΔAG = Corrected AG - 12  |  ΔHCO₃⁻ = 24 - HCO₃⁻</p>
+                    <ul class="space-y-1.5 text-xs bg-slate-50 dark:bg-navy-950 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800">
+                        <li><span class="font-mono font-bold text-teal-600 dark:text-teal-400">&lt; 0.4 :</span> Pure Normal Anion Gap Metabolic Acidosis (NAGMA / Hiperkloremik)</li>
+                        <li><span class="font-mono font-bold text-amber-600 dark:text-amber-400">0.4 – 0.8 :</span> Mixed High AG + Normal AG Metabolic Acidosis (HAGMA + NAGMA)</li>
+                        <li><span class="font-mono font-bold text-emerald-600 dark:text-emerald-400">0.8 – 2.0 :</span> Pure High Anion Gap Metabolic Acidosis (Pure HAGMA)</li>
+                        <li><span class="font-mono font-bold text-purple-600 dark:text-purple-400">&gt; 2.0 :</span> HAGMA + Concurrent Metabolic Alkalosis (atau retensi HCO₃⁻ kronis)</li>
+                    </ul>
+                </div>
+
+                <!-- External Link -->
+                <div class="pt-2 flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-slate-200 dark:border-slate-800">
+                    <a href="https://site.thoracic.org/assemblies/cc/clinical-education/interpretation-of-abgs" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-teal-600 dark:text-teal-400 hover:underline flex items-center gap-1">
+                        <span>American Thoracic Society — Interpretation of ABGs</span>
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                    </a>
+                    <button type="button" onclick="closeRefModal()" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-navy-900 dark:bg-teal-600 text-white font-bold text-xs">
+                        <span data-i18n="btn_close">Tutup</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= JAVASCRIPT LOGIC ================= -->
+    <script>
+        // --- GLOBAL STATE ---
+        let currentLang = 'id';
+        let currentTab = 'basic';
+        let agUpperLimit = 12;
+        let lastSoapSummary = '';
+
+        // --- HELPER: SAFE DECIMAL PARSER (SUPPORTS BOTH '.' AND ',') ---
+        function parseDecimalInput(elementId) {
+            const el = document.getElementById(elementId);
+            if (!el) return NaN;
+            const raw = String(el.value || '').trim().replace(/,/g, '.');
+            if (raw === '') return NaN;
+            return parseFloat(raw);
+        }
+
+        // --- BILINGUAL DICTIONARY (ID / EN) ---
+        const i18n = {
+            id: {
+                tab_basic: "Basic ABG",
+                tab_advanced: "Advanced ABG",
+                tab_settings: "Setting & Info",
+                basic_title: "Analisis AGD Dasar (Basic ABG)",
+                basic_subtitle: "Evaluasi cepat gangguan asam-basa primer dan status kompensasi berdasarkan nilai pH, PaCO₂, dan HCO₃⁻.",
+                btn_reference: "Panduan & Rumus",
+                quick_cases: "Contoh Kasus Klinis Cepat:",
+                case_met_acid: "Kasus 1: Asidosis Metabolik (pH 7.21, PaCO2 34, HCO3 21)",
+                case_resp_acid: "Kasus 3: Asidosis Respiratorik Kronis",
+                case_resp_alk: "Alkalosis Respiratorik Akut",
+                case_mixed: "Asidosis Campuran",
+                case_normal: "Normal",
+                unit_ph: "Skala logaritmik [H⁺] (Normal: 7.35–7.45)",
+                unit_paco2: "Komponen Respiratorik (Normal: 35–45)",
+                unit_hco3: "Komponen Metabolik (Normal: 22–26)",
+                btn_calculate: "Hitung / Calculate",
+                btn_calculate_adv: "Analisis Lengkap",
+                btn_clear: "Reset / Clear",
+                adv_title: "Analisis AGD Lanjutan (Advanced ABG)",
+                adv_subtitle: "Menghitung Expected Compensation (Winter & Akut/Kronis), Anion Gap, Albumin-Corrected AG (Figge), serta Delta-Delta Ratio (ΔAG/ΔHCO₃⁻).",
+                adv_quick_cases: "Simulasi Kasus Kompleks:",
+                case_dka: "Kasus 2: HAGMA + Ketoasidosis",
+                case_sepsis: "HAGMA + Alkalosis Resp.",
+                case_nagma: "Diare Berat (NAGMA)",
+                case_hypoalb: "Hipoalbuminemia + HAGMA Tersembunyi",
+                optional_tag: "(Opsional)",
+                alb_default_note: "Default 4.0 g/dL jika dikosongkan",
+                settings_title: "Pengaturan Aplikasi",
+                setting_lang_label: "Bahasa / Language",
+                setting_lang_sub: "Ubah bahasa antarmuka & hasil interpretasi",
+                setting_ag_label: "Batas Normal Anion Gap",
+                setting_ag_sub: "Standar tanpa K⁺ (<12) atau dengan K⁺ (<16)",
+                normal_values_title: "Nilai Rujukan Normal (Normal Values)",
+                ag_note_setting: "Rumus: Na⁺ - (Cl⁻ + HCO₃⁻)",
+                info_title: "Informasi Klinis & Disclaimer",
+                app_profile_desc: "Kalkulator & Sistem Pendukung Keputusan Klinis Analisis Gas Darah (Basic & Advanced Acid-Base Interpretation).",
+                info_p1: "Aplikasi ini dirancang untuk membantu tenaga medis dalam menganalisis hasil Analisis Gas Darah (AGD / Arterial Blood Gas) secara sistematis, cepat, dan akurat.",
+                info_p2: "Meskipun kalkulator ini memberikan analisis gangguan primer, kompensasi yang diharapkan, koreksi albumin, serta rasio delta-delta, anamnesis dan pemeriksaan fisik pasien tetap krusial untuk interpretasi klinis yang tepat.",
+                info_p3: "Untuk supervisi medis dan edukasi klinis; bukan pengganti penilaian klinis dokter. Seluruh hasil perhitungan wajib diverifikasi ulang sesuai kondisi klinis pasien.",
+                ref_badge: "Referensi Medis Utama",
+                btn_view_formulas: "Lihat Ringkasan Rumus",
+                btn_open_ats: "Buka Situs ATS",
+                modal_ref_title: "Guideline & Rumus Interpretasi AGD",
+                btn_close: "Tutup",
+                err_missing_basic: "Mohon isi nilai pH, PaCO₂, dan HCO₃⁻ dengan lengkap.",
+                err_missing_adv: "Mohon isi pH, PaCO₂, HCO₃⁻, Sodium (Na⁺), dan Chloride (Cl⁻).",
+                err_range_ph: "Nilai pH tidak fisiologis (masukkan antara 6.50 – 8.00).",
+                err_range_gas: "Nilai PaCO₂ atau HCO₃⁻ di luar rentang valid.",
+                err_range_elec: "Nilai Na⁺, Cl⁻, atau Albumin di luar rentang klinis valid.",
+                toast_copied: "Hasil rekam medis berhasil disalin ke clipboard (siap tempel ke SOAP)!",
+                toast_cleared: "Input telah dibersihkan.",
+                res_primary_disorder: "Diagnosis Asam-Basa Primer",
+                res_comp_status: "Status Kompensasi",
+                res_ph_status: "Status pH Darah",
+                res_clinical_note: "Ringkasan Interpretasi Klinis",
+                res_visual_gauge: "Visualisasi Rentang Normal vs Pasien",
+                res_expected_comp: "Evaluasi Kompensasi yang Diharapkan (Expected Compensation)",
+                res_anion_gap: "Analisis Anion Gap & Koreksi Albumin",
+                res_delta_delta: "Analisis Delta-Delta Ratio (ΔAG / ΔHCO₃⁻)",
+                res_soap_preview: "Pratinjau Format Salinan Rekam Medis (SOAP)",
+                btn_copy_soap: "Salin Hasil Rekam Medis"
+            },
+            en: {
+                tab_basic: "Basic ABG",
+                tab_advanced: "Advanced ABG",
+                tab_settings: "Setting & Info",
+                basic_title: "Basic ABG Analysis",
+                basic_subtitle: "Rapid evaluation of primary acid-base disorders and compensation status from pH, PaCO₂, and HCO₃⁻.",
+                btn_reference: "Guidelines & Formulas",
+                quick_cases: "Quick Clinical Case Presets:",
+                case_met_acid: "Case 1: Metabolic Acidosis (pH 7.21, PaCO2 34, HCO3 21)",
+                case_resp_acid: "Case 3: Chronic Respiratory Acidosis",
+                case_resp_alk: "Acute Respiratory Alkalosis",
+                case_mixed: "Mixed Acidosis",
+                case_normal: "Normal ABG",
+                unit_ph: "Logarithmic [H⁺] scale (Normal: 7.35–7.45)",
+                unit_paco2: "Respiratory component (mmHg)",
+                unit_hco3: "Metabolic component (mEq/L)",
+                btn_calculate: "Calculate",
+                btn_calculate_adv: "Comprehensive Analysis",
+                btn_clear: "Clear",
+                adv_title: "Advanced ABG Analysis",
+                adv_subtitle: "Calculates Expected Compensation (Winter & Acute/Chronic), Anion Gap, Albumin-Corrected AG (Figge), and Delta-Delta Ratio (ΔAG/ΔHCO₃⁻).",
+                adv_quick_cases: "Complex Clinical Simulations:",
+                case_dka: "Case 2: HAGMA + Ketoacidosis (DKA)",
+                case_sepsis: "HAGMA + Resp. Alkalosis",
+                case_nagma: "Severe Diarrhea (NAGMA)",
+                case_hypoalb: "Hypoalbuminemia + Masked HAGMA",
+                optional_tag: "(Optional)",
+                alb_default_note: "Defaults to 4.0 g/dL if left blank",
+                settings_title: "Application Settings",
+                setting_lang_label: "Language / Bahasa",
+                setting_lang_sub: "Switch UI & clinical interpretation language",
+                setting_ag_label: "Anion Gap Upper Limit",
+                setting_ag_sub: "Standard without K⁺ (<12) or with K⁺ (<16)",
+                normal_values_title: "Reference Normal Values",
+                ag_note_setting: "Formula: Na⁺ - (Cl⁻ + HCO₃⁻)",
+                info_title: "Clinical Information & Disclaimer",
+                app_profile_desc: "Arterial Blood Gas Calculator & Clinical Decision Support System (Basic & Advanced Acid-Base Interpretation).",
+                info_p1: "This application is designed to assist healthcare professionals in analyzing Arterial Blood Gas (ABG) results systematically, rapidly, and accurately.",
+                info_p2: "While this calculator provides primary disorder analysis, expected compensation, albumin correction, and delta-delta ratio, patient history and physical examination remain critical for accurate clinical interpretation.",
+                info_p3: "For medical supervision and clinical education; not a substitute for a physician's clinical judgment. All calculations must be re-checked against the patient's clinical presentation.",
+                ref_badge: "Primary Clinical Reference",
+                btn_view_formulas: "View Formulas Summary",
+                btn_open_ats: "Open ATS Website",
+                modal_ref_title: "ABG Interpretation Guidelines & Formulas",
+                btn_close: "Close",
+                err_missing_basic: "Please enter pH, PaCO₂, and HCO₃⁻ values completely.",
+                err_missing_adv: "Please enter pH, PaCO₂, HCO₃⁻, Sodium (Na⁺), and Chloride (Cl⁻).",
+                err_range_ph: "Non-physiological pH value (enter between 6.50 – 8.00).",
+                err_range_gas: "PaCO₂ or HCO₃⁻ value is outside valid physiological bounds.",
+                err_range_elec: "Na⁺, Cl⁻, or Albumin value is outside valid clinical bounds.",
+                toast_copied: "Medical record summary copied to clipboard (ready to paste into SOAP notes)!",
+                toast_cleared: "Inputs have been cleared.",
+                res_primary_disorder: "Primary Acid-Base Diagnosis",
+                res_comp_status: "Compensation Status",
+                res_ph_status: "Blood pH Status",
+                res_clinical_note: "Clinical Interpretation Summary",
+                res_visual_gauge: "Normal Range vs. Patient Visualization",
+                res_expected_comp: "Expected Compensation Evaluation",
+                res_anion_gap: "Anion Gap & Albumin Correction Analysis",
+                res_delta_delta: "Delta-Delta Ratio Analysis (ΔAG / ΔHCO₃⁻)",
+                res_soap_preview: "Medical Record Copy Preview (SOAP)",
+                btn_copy_soap: "Copy Medical Record"
+            }
+        };
+
+        // --- INITIALIZATION ---
+        document.addEventListener('DOMContentLoaded', () => {
+            if (localStorage.getItem('abg_theme') === 'dark' || (!('abg_theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                document.documentElement.classList.add('dark');
+                updateThemeIcons(true);
+            } else {
+                document.documentElement.classList.remove('dark');
+                updateThemeIcons(false);
+            }
+
+            // Allow Enter key inside inputs to trigger calculation
+            ['basic_ph', 'basic_paco2', 'basic_hco3'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) {
+                    el.addEventListener('keydown', (e) => {
+                        if (e.key === 'Enter') calculateBasicABG();
+                    });
+                }
+            });
+            ['adv_ph', 'adv_paco2', 'adv_hco3', 'adv_na', 'adv_cl', 'adv_alb'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) {
+                    el.addEventListener('keydown', (e) => {
+                        if (e.key === 'Enter') calculateAdvancedABG();
+                    });
+                }
+            });
+
+            switchTab('basic');
+            applyLanguage();
+        });
+
+        // --- THEME & LANGUAGE CONTROLS ---
+        function toggleTheme() {
+            const isDark = document.documentElement.classList.toggle('dark');
+            localStorage.setItem('abg_theme', isDark ? 'dark' : 'light');
+            updateThemeIcons(isDark);
+        }
+
+        function updateThemeIcons(isDark) {
+            document.getElementById('sunIcon').classList.toggle('hidden', !isDark);
+            document.getElementById('moonIcon').classList.toggle('hidden', isDark);
+        }
+
+        function toggleLanguage() {
+            setLanguage(currentLang === 'id' ? 'en' : 'id');
+        }
+
+        function setLanguage(lang) {
+            currentLang = lang;
+            document.getElementById('langBadgeText').textContent = lang.toUpperCase();
+            document.getElementById('settingsLangSelect').value = lang;
+            applyLanguage();
+
+            if (!document.getElementById('basicResultContainer').classList.contains('hidden')) {
+                calculateBasicABG(true);
+            }
+            if (!document.getElementById('advResultContainer').classList.contains('hidden')) {
+                calculateAdvancedABG(true);
+            }
+        }
+
+        function applyLanguage() {
+            const dict = i18n[currentLang];
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (dict[key]) {
+                    el.textContent = dict[key];
+                }
+            });
+        }
+
+        function updateAGThreshold(val) {
+            agUpperLimit = parseFloat(val);
+            document.getElementById('normalAgBadge').textContent = `< ${agUpperLimit} mEq/L`;
+            if (!document.getElementById('advResultContainer').classList.contains('hidden')) {
+                calculateAdvancedABG(true);
+            }
+        }
+
+        // --- TAB NAVIGATION ---
+        function switchTab(tabName) {
+            currentTab = tabName;
+            document.querySelectorAll('.tab-view').forEach(sec => sec.classList.add('hidden'));
+            document.getElementById(`view-${tabName}`).classList.remove('hidden');
+
+            document.querySelectorAll('.desk-tab').forEach(btn => {
+                btn.classList.remove('bg-teal-600', 'text-white', 'shadow-sm');
+                btn.classList.add('text-slate-300', 'hover:bg-white/10', 'hover:text-white');
+            });
+            const activeDesk = document.getElementById(`desk-tab-${tabName}`);
+            if (activeDesk) {
+                activeDesk.classList.remove('text-slate-300', 'hover:bg-white/10', 'hover:text-white');
+                activeDesk.classList.add('bg-teal-600', 'text-white', 'shadow-sm');
+            }
+
+            document.querySelectorAll('.mob-tab').forEach(btn => {
+                btn.classList.remove('text-teal-600', 'dark:text-teal-400');
+                btn.classList.add('text-slate-400', 'dark:text-slate-500');
+            });
+            const activeMob = document.getElementById(`mob-tab-${tabName}`);
+            if (activeMob) {
+                activeMob.classList.remove('text-slate-400', 'dark:text-slate-500');
+                activeMob.classList.add('text-teal-600', 'dark:text-teal-400');
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // --- MODAL & TOAST HELPERS ---
+        function openRefModal() {
+            document.getElementById('refModal').classList.remove('hidden');
+        }
+        function closeRefModal() {
+            document.getElementById('refModal').classList.add('hidden');
+        }
+
+        let toastTimer;
+        function showToast(msg, type = 'info') {
+            const banner = document.getElementById('toastBanner');
+            const icon = document.getElementById('toastIcon');
+            const text = document.getElementById('toastMessage');
+
+            banner.className = 'fixed top-20 right-4 left-4 md:left-auto md:w-96 z-50 p-3.5 rounded-2xl shadow-xl border flex items-center gap-3 transition-all duration-300 animate-fade-in';
+            if (type === 'error') {
+                banner.classList.add('bg-rose-50', 'dark:bg-rose-950', 'border-rose-300', 'dark:border-rose-800', 'text-rose-800', 'dark:text-rose-200');
+                icon.innerHTML = `<svg class="w-5 h-5 text-rose-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`;
+            } else if (type === 'success') {
+                banner.classList.add('bg-emerald-50', 'dark:bg-emerald-950', 'border-emerald-300', 'dark:border-emerald-800', 'text-emerald-800', 'dark:text-emerald-200');
+                icon.innerHTML = `<svg class="w-5 h-5 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>`;
+            } else {
+                banner.classList.add('bg-white', 'dark:bg-navy-900', 'border-teal-300', 'dark:border-teal-800', 'text-slate-800', 'dark:text-slate-200');
+                icon.innerHTML = `<svg class="w-5 h-5 text-teal-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`;
+            }
+
+            text.textContent = msg;
+            banner.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(hideToast, 4000);
+        }
+
+        function hideToast() {
+            document.getElementById('toastBanner').classList.add('hidden');
+        }
+
+        // --- QUICK PRESET FILLERS ---
+        function fillPreset(mode, type) {
+            if (mode === 'basic') {
+                const presets = {
+                    normal: { ph: 7.40, paco2: 40, hco3: 24 },
+                    met_acid: { ph: 7.21, paco2: 34, hco3: 21 },
+                    resp_alk: { ph: 7.52, paco2: 26, hco3: 23 },
+                    resp_acid_comp: { ph: 7.36, paco2: 62, hco3: 34 },
+                    mixed: { ph: 7.16, paco2: 55, hco3: 19 }
+                };
+                const p = presets[type];
+                document.getElementById('basic_ph').value = p.ph;
+                document.getElementById('basic_paco2').value = p.paco2;
+                document.getElementById('basic_hco3').value = p.hco3;
+                calculateBasicABG();
+            } else {
+                const presets = {
+                    dka: { ph: 7.21, paco2: 23, hco3: 9, na: 136, cl: 100, alb: 4.0 },
+                    sepsis_resp: { ph: 7.38, paco2: 20, hco3: 12, na: 140, cl: 104, alb: 3.8 },
+                    nagma: { ph: 7.28, paco2: 29, hco3: 13, na: 138, cl: 115, alb: 4.2 },
+                    hypoalb: { ph: 7.33, paco2: 33, hco3: 17, na: 137, cl: 108, alb: 1.8 }
+                };
+                const p = presets[type];
+                document.getElementById('adv_ph').value = p.ph;
+                document.getElementById('adv_paco2').value = p.paco2;
+                document.getElementById('adv_hco3').value = p.hco3;
+                document.getElementById('adv_na').value = p.na;
+                document.getElementById('adv_cl').value = p.cl;
+                document.getElementById('adv_alb').value = p.alb;
+                calculateAdvancedABG();
+            }
+        }
+
+        // --- CORE ACID-BASE ENGINE ---
+        function analyzeCoreABG(ph, paco2, hco3) {
+            const isID = currentLang === 'id';
+
+            // 1. pH State
+            let phState = 'normal';
+            if (ph < 7.35) phState = 'acidemia';
+            else if (ph > 7.45) phState = 'alkalemia';
+
+            // 2. Parameter States
+            const co2State = paco2 > 45 ? 'high' : (paco2 < 35 ? 'low' : 'normal');
+            const hco3State = hco3 > 26 ? 'high' : (hco3 < 22 ? 'low' : 'normal');
+
+            let disorder = '';
+            let compensation = '';
+            let summary = '';
+            let severityColor = 'emerald';
+            let primaryType = 'normal';
+
+            // --- CASE A: NORMAL pH (7.35 - 7.45) ---
+            if (phState === 'normal') {
+                if (co2State === 'normal' && hco3State === 'normal') {
+                    primaryType = 'normal';
+                    severityColor = 'emerald';
+                    disorder = isID ? 'Status Asam-Basa Normal' : 'Normal Acid-Base Status';
+                    compensation = isID ? 'Tidak diperlukan kompensasi' : 'No compensation required';
+                    summary = isID
+                        ? 'Nilai pH, PaCO₂, dan HCO₃⁻ berada dalam rentang fisiologis normal.'
+                        : 'pH, PaCO₂, and HCO₃⁻ values are all within normal physiological limits.';
+                } else if (co2State === 'high' && hco3State === 'high') {
+                    severityColor = 'sky';
+                    if (ph <= 7.40) {
+                        primaryType = 'resp_acid';
+                        disorder = isID ? 'Asidosis Respiratorik Terkompensasi Penuh' : 'Fully Compensated Respiratory Acidosis';
+                        compensation = isID ? 'Terkompensasi Penuh (Renal)' : 'Fully Compensated (Renal)';
+                        summary = isID
+                            ? 'Retensi CO₂ (hiperkapnia) dikompensasi penuh oleh retensi bikarbonat ginjal sehingga pH kembali ke rentang normal (≤7.40).'
+                            : 'CO₂ retention (hypercapnia) is fully compensated by renal bicarbonate retention, returning pH to normal (≤7.40).';
+                    } else {
+                        primaryType = 'met_alk';
+                        disorder = isID ? 'Alkalosis Metabolik Terkompensasi Penuh' : 'Fully Compensated Metabolic Alkalosis';
+                        compensation = isID ? 'Terkompensasi Penuh (Respiratorik)' : 'Fully Compensated (Respiratory)';
+                        summary = isID
+                            ? 'Peningkatan HCO₃⁻ dikompensasi penuh oleh hipoventilasi (retensi CO₂) sehingga pH bertahan di rentang normal (>7.40).'
+                            : 'Elevated HCO₃⁻ is fully compensated by hypoventilation (CO₂ retention), maintaining pH in the normal range (>7.40).';
+                    }
+                } else if (co2State === 'low' && hco3State === 'low') {
+                    severityColor = 'sky';
+                    if (ph <= 7.40) {
+                        primaryType = 'met_acid';
+                        disorder = isID ? 'Asidosis Metabolik Terkompensasi Penuh' : 'Fully Compensated Metabolic Acidosis';
+                        compensation = isID ? 'Terkompensasi Penuh (Respiratorik)' : 'Fully Compensated (Respiratory)';
+                        summary = isID
+                            ? 'Penurunan HCO₃⁻ dikompensasi penuh oleh hiperventilasi (penurunan PaCO₂) sehingga pH kembali ke rentang normal (≤7.40).'
+                            : 'Decreased HCO₃⁻ is fully compensated by hyperventilation (reduced PaCO₂), restoring pH to normal (≤7.40).';
+                    } else {
+                        primaryType = 'resp_alk';
+                        disorder = isID ? 'Alkalosis Respiratorik Terkompensasi Penuh' : 'Fully Compensated Respiratory Alkalosis';
+                        compensation = isID ? 'Terkompensasi Penuh (Renal)' : 'Fully Compensated (Renal)';
+                        summary = isID
+                            ? 'Hipokapnia dikompensasi penuh oleh ekskresi bikarbonat ginjal sehingga pH kembali normal (>7.40).'
+                            : 'Hypocapnia is fully compensated by renal bicarbonate excretion, returning pH to normal (>7.40).';
+                    }
+                } else {
+                    primaryType = 'mixed';
+                    severityColor = 'amber';
+                    disorder = isID ? 'Gangguan Asam-Basa Campuran / Awal (pH Normal)' : 'Mixed / Early Acid-Base Disorder (Normal pH)';
+                    compensation = isID ? 'Gangguan Saling Menetralkan / Awal' : 'Counterbalancing / Early Disturbance';
+                    summary = isID
+                        ? 'Terdapat kelainan pada PaCO₂ atau HCO₃⁻ dengan pH normal, menunjukkan gangguan campuran yang saling meniadakan atau fase awal kompensasi.'
+                        : 'Abnormality in PaCO₂ or HCO₃⁻ with a normal pH suggests counterbalancing mixed disorders or an early phase disturbance.';
+                }
+            }
+
+            // --- CASE B: ACIDEMIA (pH < 7.35) ---
+            else if (phState === 'acidemia') {
+                severityColor = 'rose';
+                if (co2State === 'high' && hco3State === 'low') {
+                    primaryType = 'mixed';
+                    disorder = isID ? 'Asidosis Campuran (Respiratorik & Metabolik)' : 'Mixed Respiratory & Metabolic Acidosis';
+                    compensation = isID ? 'Tidak Ada Kompensasi (Gangguan Ganda)' : 'No Compensation (Dual Disorder)';
+                    summary = isID
+                        ? 'Penurunan pH berat akibat peningkatan PaCO₂ (respiratorik) dan penurunan HCO₃⁻ (metabolik) secara bersamaan.'
+                        : 'Significant acidemia driven simultaneously by elevated PaCO₂ (respiratory) and reduced HCO₃⁻ (metabolic).';
+                } else if (co2State === 'high') {
+                    primaryType = 'resp_acid';
+                    if (hco3State === 'high') {
+                        disorder = isID ? 'Asidosis Respiratorik Terkompensasi Sebagian' : 'Partially Compensated Respiratory Acidosis';
+                        compensation = isID ? 'Terkompensasi Sebagian (Ginjal menahan HCO₃⁻)' : 'Partially Compensated (Renal HCO₃⁻ retention)';
+                        summary = isID
+                            ? 'Retensi CO₂ primer menyebabkan asidemia; ginjal telah mulai meningkatkan reabsorpsi HCO₃⁻ namun pH masih < 7.35.'
+                            : 'Primary CO₂ retention causes acidemia; kidneys have begun retaining HCO₃⁻, though pH remains < 7.35.';
+                    } else {
+                        disorder = isID ? 'Asidosis Respiratorik Tidak Terkompensasi (Akut)' : 'Uncompensated Respiratory Acidosis (Acute)';
+                        compensation = isID ? 'Tidak Terkompensasi' : 'Uncompensated';
+                        summary = isID
+                            ? 'Hipoventilasi / retensi CO₂ akut menurunkan pH tanpa peningkatan bermakna pada HCO₃⁻.'
+                            : 'Acute hypoventilation / CO₂ retention lowers pH without significant compensatory rise in HCO₃⁻.';
+                    }
+                } else if (hco3State === 'low') {
+                    primaryType = 'met_acid';
+                    if (co2State === 'low') {
+                        disorder = isID ? 'Asidosis Metabolik Terkompensasi Sebagian' : 'Partially Compensated Metabolic Acidosis';
+                        compensation = isID ? 'Terkompensasi Sebagian (Hiperventilasi)' : 'Partially Compensated (Hyperventilation)';
+                        summary = isID
+                            ? 'Penurunan HCO₃⁻ primer memicu hiperventilasi kompensatorik (PaCO₂ turun), namun pH belum mencapai 7.35.'
+                            : 'Primary HCO₃⁻ loss triggers compensatory hyperventilation (falling PaCO₂), though pH has not yet reached 7.35.';
+                    } else {
+                        disorder = isID ? 'Asidosis Metabolik Tidak Terkompensasi' : 'Uncompensated Metabolic Acidosis';
+                        compensation = isID ? 'Tidak Terkompensasi' : 'Uncompensated';
+                        summary = isID
+                            ? 'Penurunan HCO₃⁻ menurunkan pH tanpa respons hiperventilasi yang memadai (waspadai kegagalan kompensasi napas).'
+                            : 'Decreased HCO₃⁻ lowers pH without adequate hyperventilatory response (evaluate for concurrent respiratory depression).';
+                    }
+                } else {
+                    primaryType = 'mixed';
+                    disorder = isID ? 'Asidemia Tidak Khas / Gangguan Campuran' : 'Atypical Acidemia / Mixed Disorder';
+                    compensation = isID ? 'Perlu Korelasi Klinis' : 'Clinical Correlation Needed';
+                    summary = isID
+                        ? 'pH < 7.35 namun PaCO₂ dan HCO₃⁻ berada di batas nilai rujukan.'
+                        : 'pH < 7.35 while PaCO₂ and HCO₃⁻ sit near boundary limits.';
+                }
+            }
+
+            // --- CASE C: ALKALEMIA (pH > 7.45) ---
+            else if (phState === 'alkalemia') {
+                severityColor = 'amber';
+                if (co2State === 'low' && hco3State === 'high') {
+                    primaryType = 'mixed';
+                    disorder = isID ? 'Alkalosis Campuran (Respiratorik & Metabolik)' : 'Mixed Respiratory & Metabolic Alkalosis';
+                    compensation = isID ? 'Tidak Ada Kompensasi (Gangguan Ganda)' : 'No Compensation (Dual Disorder)';
+                    summary = isID
+                        ? 'Peningkatan pH bermakna akibat penurunan PaCO₂ (hiperventilasi) dan peningkatan HCO₃⁻ secara bersamaan.'
+                        : 'Marked alkalemia driven simultaneously by reduced PaCO₂ (hyperventilation) and elevated HCO₃⁻.';
+                } else if (co2State === 'low') {
+                    primaryType = 'resp_alk';
+                    if (hco3State === 'low') {
+                        disorder = isID ? 'Alkalosis Respiratorik Terkompensasi Sebagian' : 'Partially Compensated Respiratory Alkalosis';
+                        compensation = isID ? 'Terkompensasi Sebagian (Ekskresi HCO₃⁻)' : 'Partially Compensated (Renal HCO₃⁻ excretion)';
+                        summary = isID
+                            ? 'Hiperventilasi primer menurunkan PaCO₂; ginjal telah menurunkan HCO₃⁻ namun pH masih > 7.45.'
+                            : 'Primary hyperventilation lowers PaCO₂; kidneys have lowered HCO₃⁻, though pH remains > 7.45.';
+                    } else {
+                        disorder = isID ? 'Alkalosis Respiratorik Tidak Terkompensasi (Akut)' : 'Uncompensated Respiratory Alkalosis (Acute)';
+                        compensation = isID ? 'Tidak Terkompensasi' : 'Uncompensated';
+                        summary = isID
+                            ? 'Hiperventilasi akut menurunkan PaCO₂ dan meningkatkan pH tanpa penurunan bermakna pada HCO₃⁻.'
+                            : 'Acute hyperventilation lowers PaCO₂ and elevates pH without significant compensatory drop in HCO₃⁻.';
+                    }
+                } else if (hco3State === 'high') {
+                    primaryType = 'met_alk';
+                    if (co2State === 'high') {
+                        disorder = isID ? 'Alkalosis Metabolik Terkompensasi Sebagian' : 'Partially Compensated Metabolic Alkalosis';
+                        compensation = isID ? 'Terkompensasi Sebagian (Hipoventilasi)' : 'Partially Compensated (Hypoventilation)';
+                        summary = isID
+                            ? 'Peningkatan HCO₃⁻ primer dikompensasi sebagian oleh retensi CO₂ (PaCO₂ naik), namun pH masih > 7.45.'
+                            : 'Primary HCO₃⁻ elevation is partially compensated by CO₂ retention (rising PaCO₂), though pH remains > 7.45.';
+                    } else {
+                        disorder = isID ? 'Alkalosis Metabolik Tidak Terkompensasi' : 'Uncompensated Metabolic Alkalosis';
+                        compensation = isID ? 'Tidak Terkompensasi' : 'Uncompensated';
+                        summary = isID
+                            ? 'Peningkatan HCO₃⁻ menyebabkan alkalemia tanpa kompensasi hipoventilasi yang bermakna.'
+                            : 'Elevated HCO₃⁻ causes alkalemia without significant compensatory hypoventilation.';
+                    }
+                } else {
+                    primaryType = 'mixed';
+                    disorder = isID ? 'Alkalemia Tidak Khas / Gangguan Campuran' : 'Atypical Alkalemia / Mixed Disorder';
+                    compensation = isID ? 'Perlu Korelasi Klinis' : 'Clinical Correlation Needed';
+                    summary = isID
+                        ? 'pH > 7.45 namun PaCO₂ dan HCO₃⁻ berada di batas nilai rujukan.'
+                        : 'pH > 7.45 while PaCO₂ and HCO₃⁻ sit near boundary limits.';
+                }
+            }
+
+            const phLabel = phState === 'acidemia'
+                ? (isID ? `Asidemia (${ph.toFixed(2)} < 7.35)` : `Acidemia (${ph.toFixed(2)} < 7.35)`)
+                : phState === 'alkalemia'
+                    ? (isID ? `Alkalemia (${ph.toFixed(2)} > 7.45)` : `Alkalemia (${ph.toFixed(2)} > 7.45)`)
+                    : (isID ? `Normal (${ph.toFixed(2)})` : `Normal (${ph.toFixed(2)})`);
+
+            return { phState, co2State, hco3State, disorder, compensation, summary, severityColor, primaryType, phLabel };
+        }
+
+        // --- VISUAL RANGE GAUGE BUILDER ---
+        function renderVisualGauge(label, value, unit, minNormal, maxNormal, scaleMin, scaleMax) {
+            const clamped = Math.max(scaleMin, Math.min(scaleMax, value));
+            const pct = ((clamped - scaleMin) / (scaleMax - scaleMin)) * 100;
+            const normStartPct = ((minNormal - scaleMin) / (scaleMax - scaleMin)) * 100;
+            const normWidthPct = ((maxNormal - minNormal) / (scaleMax - scaleMin)) * 100;
+
+            let statusColor = 'bg-emerald-500 text-emerald-700 dark:text-emerald-300';
+            let badgeText = currentLang === 'id' ? 'Normal' : 'Normal';
+            if (value < minNormal) {
+                statusColor = 'bg-sky-500 text-sky-700 dark:text-sky-300';
+                badgeText = currentLang === 'id' ? 'Rendah' : 'Low';
+            } else if (value > maxNormal) {
+                statusColor = 'bg-rose-500 text-rose-700 dark:text-rose-300';
+                badgeText = currentLang === 'id' ? 'Tinggi' : 'High';
+            }
+
+            const dotColor = value < minNormal ? 'bg-sky-500 ring-sky-200 dark:ring-sky-900'
+                           : value > maxNormal ? 'bg-rose-500 ring-rose-200 dark:ring-rose-900'
+                           : 'bg-emerald-500 ring-emerald-200 dark:ring-emerald-900';
+
+            return `
+                <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-navy-950 border border-slate-200/80 dark:border-slate-800 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-slate-700 dark:text-slate-200">${label}</span>
+                        <div class="flex items-center gap-2">
+                            <span class="font-mono font-bold text-sm text-navy-900 dark:text-white">${value} <span class="text-[11px] font-normal text-slate-400">${unit}</span></span>
+                            <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-opacity-15 ${statusColor}">${badgeText}</span>
+                        </div>
+                    </div>
+                    <div class="relative h-2.5 w-full rounded-full bg-slate-200 dark:bg-slate-800 overflow-visible">
+                        <div class="absolute top-0 bottom-0 bg-emerald-400/35 dark:bg-emerald-500/30 rounded-full border-x border-emerald-500/50" style="left: ${normStartPct}%; width: ${normWidthPct}%;"></div>
+                        <div class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-4 h-4 rounded-full ${dotColor} ring-4 shadow transition-all duration-300" style="left: ${pct}%;"></div>
+                    </div>
+                    <div class="flex justify-between text-[10px] font-mono text-slate-400">
+                        <span>${scaleMin}</span>
+                        <span class="text-emerald-600 dark:text-emerald-400 font-semibold">Normal: ${minNormal}–${maxNormal}</span>
+                        <span>${scaleMax}</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        // --- TAB 1: BASIC ABG CALCULATION ---
+        function calculateBasicABG(silent = false) {
+            const dict = i18n[currentLang];
+            const isID = currentLang === 'id';
+            const ph = parseDecimalInput('basic_ph');
+            const paco2 = parseDecimalInput('basic_paco2');
+            const hco3 = parseDecimalInput('basic_hco3');
+
+            if (isNaN(ph) || isNaN(paco2) || isNaN(hco3)) {
+                if (!silent) showToast(dict.err_missing_basic, 'error');
+                return;
+            }
+            if (ph < 6.5 || ph > 8.0) {
+                if (!silent) showToast(dict.err_range_ph, 'error');
+                return;
+            }
+            if (paco2 <= 0 || paco2 > 200 || hco3 <= 0 || hco3 > 100) {
+                if (!silent) showToast(dict.err_range_gas, 'error');
+                return;
+            }
+
+            const res = analyzeCoreABG(ph, paco2, hco3);
+
+            // Expected Compensation Evaluation for Basic ABG
+            let expCompHtml = '';
+            let expCompTitleSoap = '';
+            let expCompValueSoap = '';
+
+            if (res.primaryType === 'met_acid') {
+                const expCo2 = (1.5 * hco3) + 8;
+                const low = (expCo2 - 2).toFixed(1);
+                const high = (expCo2 + 2).toFixed(1);
+                const match = paco2 >= (expCo2 - 2) && paco2 <= (expCo2 + 2);
+                const statusTxt = match
+                    ? (isID ? 'Sesuai Rumus Winter (Kompensasi Respiratorik Adekuat)' : 'Matches Winter\'s Formula (Adequate Respiratory Compensation)')
+                    : paco2 > expCo2 + 2
+                        ? (isID ? 'PaCO₂ lebih tinggi dari harapan → Curiga Asidosis Respiratorik penyerta' : 'PaCO₂ higher than expected → Suspect concurrent Respiratory Acidosis')
+                        : (isID ? 'PaCO₂ lebih rendah dari harapan → Curiga Alkalosis Respiratorik penyerta' : 'PaCO₂ lower than expected → Suspect concurrent Respiratory Alkalosis');
+
+                expCompTitleSoap = 'Expected PaCO2 (Winter) :';
+                expCompValueSoap = `${low}-${high} mmHg (${statusTxt})`;
+
+                expCompHtml = `
+                    <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-navy-950 border border-slate-200/80 dark:border-slate-800 space-y-1">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="text-xs font-bold text-navy-900 dark:text-white">${isID ? 'Evaluasi Kompensasi (Rumus Winter)' : 'Expected Compensation (Winter\'s Formula)'}</span>
+                            <span class="font-mono text-xs font-bold text-teal-700 dark:text-teal-300">Target PaCO₂: ${low} – ${high} mmHg</span>
+                        </div>
+                        <p class="text-xs text-slate-600 dark:text-slate-300">${statusTxt}</p>
+                    </div>`;
+            } else if (res.primaryType === 'met_alk') {
+                const expCo2 = 40 + 0.7 * (hco3 - 24);
+                const low = (expCo2 - 5).toFixed(1);
+                const high = (expCo2 + 5).toFixed(1);
+                const match = paco2 >= (expCo2 - 5) && paco2 <= (expCo2 + 5);
+                const statusTxt = match
+                    ? (isID ? 'Kompensasi Respiratorik Sesuai Harapan' : 'Appropriate Respiratory Compensation')
+                    : paco2 > expCo2 + 5
+                        ? (isID ? 'PaCO₂ lebih tinggi dari harapan → Curiga Asidosis Respiratorik penyerta' : 'PaCO₂ higher than expected → Suspect concurrent Respiratory Acidosis')
+                        : (isID ? 'PaCO₂ lebih rendah dari harapan → Curiga Alkalosis Respiratorik penyerta' : 'PaCO₂ lower than expected → Suspect concurrent Respiratory Alkalosis');
+
+                expCompTitleSoap = 'Expected PaCO2 :';
+                expCompValueSoap = `${low}-${high} mmHg (${statusTxt})`;
+
+                expCompHtml = `
+                    <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-navy-950 border border-slate-200/80 dark:border-slate-800 space-y-1">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="text-xs font-bold text-navy-900 dark:text-white">${isID ? 'Evaluasi Kompensasi Alkalosis Metabolik' : 'Metabolic Alkalosis Compensation'}</span>
+                            <span class="font-mono text-xs font-bold text-teal-700 dark:text-teal-300">Target PaCO₂: ${low} – ${high} mmHg</span>
+                        </div>
+                        <p class="text-xs text-slate-600 dark:text-slate-300">${statusTxt}</p>
+                    </div>`;
+            } else if (res.primaryType === 'resp_acid') {
+                const acuteH = 24 + 0.1 * (paco2 - 40);
+                const chronicH = 24 + 0.35 * (paco2 - 40);
+                expCompTitleSoap = isID ? 'Expected HCO3- (Akut vs Kronis) :' : 'Expected HCO3- (Acute vs Chronic) :';
+                expCompValueSoap = isID
+                    ? `Akut: ${(acuteH - 2).toFixed(1)}-${(acuteH + 2).toFixed(1)} mEq/L | Kronis: ${(chronicH - 2).toFixed(1)}-${(chronicH + 2).toFixed(1)} mEq/L`
+                    : `Acute: ${(acuteH - 2).toFixed(1)}-${(acuteH + 2).toFixed(1)} mEq/L | Chronic: ${(chronicH - 2).toFixed(1)}-${(chronicH + 2).toFixed(1)} mEq/L`;
+
+                expCompHtml = `
+                    <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-navy-950 border border-slate-200/80 dark:border-slate-800 space-y-1">
+                        <span class="text-xs font-bold text-navy-900 dark:text-white block">${isID ? 'Target Kompensasi HCO₃⁻ (Akut vs Kronis)' : 'Expected HCO₃⁻ Compensation (Acute vs Chronic)'}</span>
+                        <p class="text-xs font-mono text-teal-700 dark:text-teal-300">${expCompValueSoap}</p>
+                    </div>`;
+            } else if (res.primaryType === 'resp_alk') {
+                const acuteH = 24 - 0.2 * (40 - paco2);
+                const chronicH = 24 - 0.4 * (40 - paco2);
+                expCompTitleSoap = isID ? 'Expected HCO3- (Akut vs Kronis) :' : 'Expected HCO3- (Acute vs Chronic) :';
+                expCompValueSoap = isID
+                    ? `Akut: ${(acuteH - 2).toFixed(1)}-${(acuteH + 2).toFixed(1)} mEq/L | Kronis: ${(chronicH - 2).toFixed(1)}-${(chronicH + 2).toFixed(1)} mEq/L`
+                    : `Acute: ${(acuteH - 2).toFixed(1)}-${(acuteH + 2).toFixed(1)} mEq/L | Chronic: ${(chronicH - 2).toFixed(1)}-${(chronicH + 2).toFixed(1)} mEq/L`;
+
+                expCompHtml = `
+                    <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-navy-950 border border-slate-200/80 dark:border-slate-800 space-y-1">
+                        <span class="text-xs font-bold text-navy-900 dark:text-white block">${isID ? 'Target Kompensasi HCO₃⁻ (Akut vs Kronis)' : 'Expected HCO₃⁻ Compensation (Acute vs Chronic)'}</span>
+                        <p class="text-xs font-mono text-teal-700 dark:text-teal-300">${expCompValueSoap}</p>
+                    </div>`;
+            }
+
+            // Build Structured Vertical Point-by-Point SOAP Summary for Basic ABG
+            const basicSoapLines = isID
+                ? [
+                    `[INTERPRETASI AGD DASAR - ABG Pro Clinical]`,
+                    ``,
+                    `Lab :`,
+                    `pH ${ph.toFixed(2)} | PaCO2 ${paco2} mmHg | HCO3- ${hco3} mEq/L`,
+                    ``,
+                    `Diagnosis Primer :`,
+                    `${res.disorder}`,
+                    ``,
+                    `Status Kompensasi :`,
+                    `${res.compensation}`,
+                    ...(expCompTitleSoap ? [``, `${expCompTitleSoap}`, `${expCompValueSoap}`] : []),
+                    ``,
+                    `Ringkasan :`,
+                    `${res.summary}`
+                  ]
+                : [
+                    `[BASIC ABG INTERPRETATION - ABG Pro Clinical]`,
+                    ``,
+                    `Lab :`,
+                    `pH ${ph.toFixed(2)} | PaCO2 ${paco2} mmHg | HCO3- ${hco3} mEq/L`,
+                    ``,
+                    `Primary Diagnosis :`,
+                    `${res.disorder}`,
+                    ``,
+                    `Compensation Status :`,
+                    `${res.compensation}`,
+                    ...(expCompTitleSoap ? [``, `${expCompTitleSoap}`, `${expCompValueSoap}`] : []),
+                    ``,
+                    `Summary :`,
+                    `${res.summary}`
+                  ];
+
+            lastSoapSummary = basicSoapLines.join('\n');
+
+            const colorMap = {
+                emerald: 'from-emerald-600 to-teal-700 border-emerald-200 dark:border-emerald-800',
+                rose: 'from-rose-600 to-red-700 border-rose-200 dark:border-rose-800',
+                amber: 'from-amber-500 to-orange-600 border-amber-200 dark:border-amber-800',
+                sky: 'from-sky-600 to-blue-700 border-sky-200 dark:border-sky-800'
+            };
+
+            const container = document.getElementById('basicResultContainer');
+            container.innerHTML = `
+                <div class="bg-white dark:bg-navy-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-md overflow-hidden">
+                    <div class="bg-gradient-to-r ${colorMap[res.severityColor]} p-4 sm:p-5 text-white">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div>
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-white/80">${dict.res_primary_disorder}</span>
+                                <h3 class="text-xl sm:text-2xl font-extrabold mt-0.5">${res.disorder}</h3>
+                            </div>
+                            <button type="button" onclick="copySoapToClipboard()" class="self-start sm:self-center px-3.5 py-2 rounded-xl bg-white text-navy-900 hover:bg-slate-100 active:scale-95 text-xs font-bold shadow flex items-center gap-1.5 transition flex-shrink-0">
+                                <svg class="w-4 h-4 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/></svg>
+                                <span>${dict.btn_copy_soap}</span>
+                            </button>
+                        </div>
+                        <div class="mt-3 flex flex-wrap gap-2">
+                            <span class="px-3 py-1 rounded-full text-xs font-semibold bg-white/20 backdrop-blur-sm">
+                                ${dict.res_ph_status}: <strong>${res.phLabel}</strong>
+                            </span>
+                            <span class="px-3 py-1 rounded-full text-xs font-semibold bg-white/20 backdrop-blur-sm">
+                                ${dict.res_comp_status}: <strong>${res.compensation}</strong>
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="p-4 sm:p-5 space-y-4">
+                        <div class="p-3.5 rounded-xl bg-teal-50/70 dark:bg-teal-950/30 border border-teal-200/70 dark:border-teal-800/50">
+                            <h4 class="text-xs font-bold uppercase tracking-wider text-teal-800 dark:text-teal-300 mb-1">${dict.res_clinical_note}</h4>
+                            <p class="text-sm text-slate-700 dark:text-slate-200 leading-relaxed">${res.summary}</p>
+                        </div>
+
+                        ${expCompHtml}
+
+                        <div class="space-y-2.5">
+                            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">${dict.res_visual_gauge}</h4>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                                ${renderVisualGauge('pH', ph, '', 7.35, 7.45, 7.00, 7.80)}
+                                ${renderVisualGauge('PaCO₂', paco2, 'mmHg', 35, 45, 10, 90)}
+                                ${renderVisualGauge('HCO₃⁻', hco3, 'mEq/L', 22, 26, 5, 45)}
+                            </div>
+                        </div>
+
+                        <!-- Structured Medical Record Preview -->
+                        <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-navy-950 border border-slate-200 dark:border-slate-800 space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">${dict.res_soap_preview}</span>
+                                <button type="button" onclick="copySoapToClipboard()" class="text-xs font-semibold text-teal-600 dark:text-teal-400 hover:underline flex items-center gap-1">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                                    <span>${dict.btn_copy_soap}</span>
+                                </button>
+                            </div>
+                            <pre class="text-xs font-mono text-slate-700 dark:text-slate-300 whitespace-pre-wrap leading-relaxed bg-white dark:bg-navy-900 p-3 rounded-lg border border-slate-200/70 dark:border-slate-800">${lastSoapSummary}</pre>
+                        </div>
+                    </div>
+                </div>
+            `;
+            container.classList.remove('hidden');
+        }
+
+        function clearBasicABG() {
+            document.getElementById('basic_ph').value = '';
+            document.getElementById('basic_paco2').value = '';
+            document.getElementById('basic_hco3').value = '';
+            document.getElementById('basicResultContainer').classList.add('hidden');
+            showToast(i18n[currentLang].toast_cleared, 'info');
+        }
+
+        // --- TAB 2: ADVANCED ABG CALCULATION ---
+        function calculateAdvancedABG(silent = false) {
+            const dict = i18n[currentLang];
+            const isID = currentLang === 'id';
+
+            const ph = parseDecimalInput('adv_ph');
+            const paco2 = parseDecimalInput('adv_paco2');
+            const hco3 = parseDecimalInput('adv_hco3');
+            const na = parseDecimalInput('adv_na');
+            const cl = parseDecimalInput('adv_cl');
+            const albRaw = String(document.getElementById('adv_alb').value || '').trim().replace(/,/g, '.');
+            const alb = albRaw === '' ? 4.0 : parseFloat(albRaw);
+
+            if (isNaN(ph) || isNaN(paco2) || isNaN(hco3) || isNaN(na) || isNaN(cl)) {
+                if (!silent) showToast(dict.err_missing_adv, 'error');
+                return;
+            }
+            if (ph < 6.5 || ph > 8.0) {
+                if (!silent) showToast(dict.err_range_ph, 'error');
+                return;
+            }
+            if (paco2 <= 0 || paco2 > 200 || hco3 <= 0 || hco3 > 100) {
+                if (!silent) showToast(dict.err_range_gas, 'error');
+                return;
+            }
+            if (na < 80 || na > 200 || cl < 50 || cl > 160 || isNaN(alb) || alb < 0.5 || alb > 7.0) {
+                if (!silent) showToast(dict.err_range_elec, 'error');
+                return;
+            }
+
+            // 1. Primary Acid-Base Analysis
+            const core = analyzeCoreABG(ph, paco2, hco3);
+
+            // 2. Anion Gap & Albumin-Corrected AG (Figge Formula)
+            const rawAG = na - (cl + hco3);
+            const correctedAG = rawAG + 2.5 * (4.0 - alb);
+            const isHighAG = correctedAG > agUpperLimit;
+
+            // 3. Expected Compensation Calculations
+            let compBlocks = [];
+            let secondaryDisorderNote = '';
+            const effectiveType = (isHighAG && hco3 < 22) ? 'met_acid' : core.primaryType;
+
+            if (effectiveType === 'met_acid' || (hco3 < 22 && core.phState === 'acidemia')) {
+                const expCo2 = (1.5 * hco3) + 8;
+                const lowCo2 = expCo2 - 2;
+                const highCo2 = expCo2 + 2;
+
+                let evalText = '';
+                let evalBadge = '';
+                if (paco2 >= lowCo2 && paco2 <= highCo2) {
+                    evalBadge = isID ? 'Kompensasi Sesuai (Sesuai Rumus Winter)' : 'Appropriate Compensation (Matches Winter\'s)';
+                    evalText = isID
+                        ? `PaCO₂ terukur (${paco2} mmHg) berada tepat di rentang kompensasi yang diharapkan (${lowCo2.toFixed(1)}–${highCo2.toFixed(1)} mmHg). Tidak ada gangguan respiratorik primer tambahan.`
+                        : `Measured PaCO₂ (${paco2} mmHg) falls within the expected range (${lowCo2.toFixed(1)}–${highCo2.toFixed(1)} mmHg). No concurrent primary respiratory disorder.`;
+                } else if (paco2 > highCo2) {
+                    evalBadge = isID ? '+ Asidosis Respiratorik Penyerta' : '+ Concurrent Respiratory Acidosis';
+                    evalText = isID
+                        ? `PaCO₂ terukur (${paco2} mmHg) LEBIH TINGGI dari kompensasi yang diharapkan (${lowCo2.toFixed(1)}–${highCo2.toFixed(1)} mmHg) → menunjukkan adanya retensi CO₂ / Asidosis Respiratorik sekunder.`
+                        : `Measured PaCO₂ (${paco2} mmHg) is HIGHER than expected (${lowCo2.toFixed(1)}–${highCo2.toFixed(1)} mmHg) → indicates concurrent Respiratory Acidosis.`;
+                    secondaryDisorderNote = evalBadge;
+                } else {
+                    evalBadge = isID ? '+ Alkalosis Respiratorik Penyerta' : '+ Concurrent Respiratory Alkalosis';
+                    evalText = isID
+                        ? `PaCO₂ terukur (${paco2} mmHg) LEBIH RENDAH dari kompensasi yang diharapkan (${lowCo2.toFixed(1)}–${highCo2.toFixed(1)} mmHg) → menunjukkan adanya hiperventilasi primer / Alkalosis Respiratorik sekunder.`
+                        : `Measured PaCO₂ (${paco2} mmHg) is LOWER than expected (${lowCo2.toFixed(1)}–${highCo2.toFixed(1)} mmHg) → indicates concurrent Respiratory Alkalosis.`;
+                    secondaryDisorderNote = evalBadge;
+                }
+
+                compBlocks.push({
+                    title: isID ? 'Rumus Winter (Asidosis Metabolik)' : 'Winter\'s Formula (Metabolic Acidosis)',
+                    formula: `Expected PaCO₂ = (1.5 × ${hco3}) + 8 ± 2`,
+                    expectedRange: `${lowCo2.toFixed(1)} – ${highCo2.toFixed(1)} mmHg`,
+                    measured: `${paco2} mmHg`,
+                    badge: evalBadge,
+                    detail: evalText,
+                    isMatch: (paco2 >= lowCo2 && paco2 <= highCo2)
+                });
+            }
+
+            if (effectiveType === 'met_alk' || (hco3 > 26 && core.phState === 'alkalemia')) {
+                const expCo2 = 40 + 0.7 * (hco3 - 24);
+                const lowCo2 = expCo2 - 5;
+                const highCo2 = expCo2 + 5;
+
+                let evalText = '';
+                let evalBadge = '';
+                if (paco2 >= lowCo2 && paco2 <= highCo2) {
+                    evalBadge = isID ? 'Kompensasi Respiratorik Sesuai' : 'Appropriate Respiratory Compensation';
+                    evalText = isID
+                        ? `PaCO₂ terukur (${paco2} mmHg) sesuai dengan kompensasi yang diharapkan (${lowCo2.toFixed(1)}–${highCo2.toFixed(1)} mmHg).`
+                        : `Measured PaCO₂ (${paco2} mmHg) matches expected compensation (${lowCo2.toFixed(1)}–${highCo2.toFixed(1)} mmHg).`;
+                } else if (paco2 > highCo2) {
+                    evalBadge = isID ? '+ Asidosis Respiratorik Penyerta' : '+ Concurrent Respiratory Acidosis';
+                    evalText = isID
+                        ? `PaCO₂ (${paco2} mmHg) lebih tinggi dari harapan (${lowCo2.toFixed(1)}–${highCo2.toFixed(1)} mmHg) → terdapat Asidosis Respiratorik penyerta.`
+                        : `PaCO₂ (${paco2} mmHg) exceeds expected (${lowCo2.toFixed(1)}–${highCo2.toFixed(1)} mmHg) → concurrent Respiratory Acidosis.`;
+                    secondaryDisorderNote = evalBadge;
+                } else {
+                    evalBadge = isID ? '+ Alkalosis Respiratorik Penyerta' : '+ Concurrent Respiratory Alkalosis';
+                    evalText = isID
+                        ? `PaCO₂ (${paco2} mmHg) lebih rendah dari harapan (${lowCo2.toFixed(1)}–${highCo2.toFixed(1)} mmHg) → terdapat Alkalosis Respiratorik penyerta.`
+                        : `PaCO₂ (${paco2} mmHg) is lower than expected (${lowCo2.toFixed(1)}–${highCo2.toFixed(1)} mmHg) → concurrent Respiratory Alkalosis.`;
+                    secondaryDisorderNote = evalBadge;
+                }
+
+                compBlocks.push({
+                    title: isID ? 'Kompensasi Alkalosis Metabolik' : 'Metabolic Alkalosis Compensation',
+                    formula: `Expected PaCO₂ = 40 + 0.7 × (${hco3} - 24) ± 5`,
+                    expectedRange: `${lowCo2.toFixed(1)} – ${highCo2.toFixed(1)} mmHg`,
+                    measured: `${paco2} mmHg`,
+                    badge: evalBadge,
+                    detail: evalText,
+                    isMatch: (paco2 >= lowCo2 && paco2 <= highCo2)
+                });
+            }
+
+            if (effectiveType === 'resp_acid' || (paco2 > 45 && core.phState === 'acidemia')) {
+                const acuteHco3 = 24 + 0.1 * (paco2 - 40);
+                const chronicHco3 = 24 + 0.35 * (paco2 - 40);
+
+                const inAcute = hco3 >= (acuteHco3 - 2) && hco3 <= (acuteHco3 + 2);
+                const inChronic = hco3 >= (chronicHco3 - 2) && hco3 <= (chronicHco3 + 2);
+
+                let interp = '';
+                if (inAcute && !inChronic) {
+                    interp = isID ? 'Konsisten dengan Asidosis Respiratorik AKUT.' : 'Consistent with ACUTE Respiratory Acidosis.';
+                } else if (inChronic && !inAcute) {
+                    interp = isID ? 'Konsisten dengan Asidosis Respiratorik KRONIS (kompensasi renal maksimal).' : 'Consistent with CHRONIC Respiratory Acidosis (full renal compensation).';
+                } else if (hco3 > acuteHco3 + 2 && hco3 < chronicHco3 - 2) {
+                    interp = isID ? 'Fase transisi (Akut pada Kronis / Subakut).' : 'Transitional phase (Acute-on-Chronic / Subacute).';
+                } else if (hco3 < acuteHco3 - 2) {
+                    interp = isID ? 'HCO₃⁻ lebih rendah dari ekspektasi akut → curiga Asidosis Metabolik penyerta.' : 'HCO₃⁻ lower than acute expectation → suspect concurrent Metabolic Acidosis.';
+                } else {
+                    interp = isID ? 'HCO₃⁻ lebih tinggi dari ekspektasi kronis → curiga Alkalosis Metabolik penyerta.' : 'HCO₃⁻ higher than chronic expectation → suspect concurrent Metabolic Alkalosis.';
+                }
+
+                compBlocks.push({
+                    title: isID ? 'Asidosis Respiratorik (Akut vs Kronis)' : 'Respiratory Acidosis (Acute vs Chronic)',
+                    formula: `Akut: 24 + 0.1×ΔPaCO₂ | Kronis: 24 + 0.35×ΔPaCO₂`,
+                    expectedRange: `${isID ? 'Akut' : 'Acute'}: ${(acuteHco3 - 2).toFixed(1)}–${(acuteHco3 + 2).toFixed(1)} | ${isID ? 'Kronis' : 'Chronic'}: ${(chronicHco3 - 2).toFixed(1)}–${(chronicHco3 + 2).toFixed(1)} mEq/L`,
+                    measured: `${hco3} mEq/L`,
+                    badge: interp,
+                    detail: isID
+                        ? `Bandingkan HCO₃⁻ pasien (${hco3} mEq/L) terhadap target kompensasi akut (1 mEq/L per 10 mmHg PaCO₂) dan kronis (3.5 mEq/L per 10 mmHg PaCO₂).`
+                        : `Compare patient HCO₃⁻ (${hco3} mEq/L) against acute target (1 mEq/L per 10 mmHg PaCO₂) and chronic target (3.5 mEq/L per 10 mmHg PaCO₂).`,
+                    isMatch: (inAcute || inChronic)
+                });
+            }
+
+            if (effectiveType === 'resp_alk' || (paco2 < 35 && core.phState === 'alkalemia')) {
+                const acuteHco3 = 24 - 0.2 * (40 - paco2);
+                const chronicHco3 = 24 - 0.4 * (40 - paco2);
+
+                const inAcute = hco3 >= (acuteHco3 - 2) && hco3 <= (acuteHco3 + 2);
+                const inChronic = hco3 >= (chronicHco3 - 2) && hco3 <= (chronicHco3 + 2);
+
+                let interp = '';
+                if (inAcute && !inChronic) {
+                    interp = isID ? 'Konsisten dengan Alkalosis Respiratorik AKUT.' : 'Consistent with ACUTE Respiratory Alkalosis.';
+                } else if (inChronic && !inAcute) {
+                    interp = isID ? 'Konsisten dengan Alkalosis Respiratorik KRONIS.' : 'Consistent with CHRONIC Respiratory Alkalosis.';
+                } else if (hco3 < acuteHco3 - 2 && hco3 > chronicHco3 + 2) {
+                    interp = isID ? 'Fase transisi (Subakut / Akut pada Kronis).' : 'Transitional phase (Subacute / Acute-on-Chronic).';
+                } else if (hco3 < chronicHco3 - 2) {
+                    interp = isID ? 'HCO₃⁻ lebih rendah dari ekspektasi kronis → curiga Asidosis Metabolik penyerta.' : 'HCO₃⁻ lower than chronic expectation → suspect concurrent Metabolic Acidosis.';
+                } else {
+                    interp = isID ? 'HCO₃⁻ lebih tinggi dari ekspektasi akut → curiga Alkalosis Metabolik penyerta.' : 'HCO₃⁻ higher than acute expectation → suspect concurrent Metabolic Alkalosis.';
+                }
+
+                compBlocks.push({
+                    title: isID ? 'Alkalosis Respiratorik (Akut vs Kronis)' : 'Respiratory Alkalosis (Acute vs Chronic)',
+                    formula: `Akut: 24 - 0.2×ΔPaCO₂ | Kronis: 24 - 0.4×ΔPaCO₂`,
+                    expectedRange: `${isID ? 'Akut' : 'Acute'}: ${(acuteHco3 - 2).toFixed(1)}–${(acuteHco3 + 2).toFixed(1)} | ${isID ? 'Kronis' : 'Chronic'}: ${(chronicHco3 - 2).toFixed(1)}–${(chronicHco3 + 2).toFixed(1)} mEq/L`,
+                    measured: `${hco3} mEq/L`,
+                    badge: interp,
+                    detail: isID
+                        ? `Bandingkan HCO₃⁻ pasien (${hco3} mEq/L) terhadap target akut (turun 2 mEq/L per 10 mmHg PaCO₂) dan kronis (turun 4 mEq/L per 10 mmHg PaCO₂).`
+                        : `Compare patient HCO₃⁻ (${hco3} mEq/L) against acute target (drops 2 mEq/L per 10 mmHg PaCO₂) and chronic target (drops 4 mEq/L per 10 mmHg PaCO₂).`,
+                    isMatch: (inAcute || inChronic)
+                });
+            }
+
+            // 4. Delta-Delta Ratio (ΔAG / ΔHCO3) when High Anion Gap exists
+            let deltaHtml = '';
+            let deltaSummaryText = '';
+            if (isHighAG) {
+                const deltaAG = correctedAG - 12;
+                const deltaHCO3 = 24 - hco3;
+                let ratioText = '';
+                let ratioInterp = '';
+
+                if (deltaHCO3 <= 0) {
+                    ratioText = '∞ (HCO₃⁻ ≥ 24)';
+                    ratioInterp = isID
+                        ? 'High Anion Gap terdeteksi meskipun HCO₃⁻ normal/tinggi → Sangat sugestif HAGMA disertai Alkalosis Metabolik penyerta (atau kompensasi asidosis respiratorik kronis).'
+                        : 'High Anion Gap detected despite normal/high HCO₃⁻ → Strongly suggests HAGMA with concurrent Metabolic Alkalosis (or chronic respiratory acidosis compensation).';
+                } else {
+                    const ratio = deltaAG / deltaHCO3;
+                    ratioText = ratio.toFixed(2);
+
+                    if (ratio < 0.4) {
+                        ratioInterp = isID
+                            ? 'Rasio < 0.4: Hiperkloremik (Non-AG) Asidosis Metabolik murni (NAGMA).'
+                            : 'Ratio < 0.4: Pure Hyperchloremic (Non-AG) Metabolic Acidosis (NAGMA).';
+                    } else if (ratio >= 0.4 && ratio < 0.8) {
+                        ratioInterp = isID
+                            ? 'Rasio 0.4 – 0.8: Kombinasi High Anion Gap & Non-Anion Gap Metabolic Acidosis (HAGMA + NAGMA).'
+                            : 'Ratio 0.4 – 0.8: Combined High Anion Gap & Non-Anion Gap Metabolic Acidosis (HAGMA + NAGMA).';
+                    } else if (ratio >= 0.8 && ratio <= 2.0) {
+                        ratioInterp = isID
+                            ? 'Rasio 0.8 – 2.0: High Anion Gap Metabolic Acidosis (HAGMA) murni (misal KAD atau Asidosis Laktat murni).'
+                            : 'Ratio 0.8 – 2.0: Pure High Anion Gap Metabolic Acidosis (Pure HAGMA, e.g., uncomplicated DKA or Lactic Acidosis).';
+                    } else {
+                        ratioInterp = isID
+                            ? 'Rasio > 2.0: HAGMA disertai Alkalosis Metabolik penyerta (misal muntah/diuretik) atau riwayat retensi HCO₃⁻ kronis.'
+                            : 'Ratio > 2.0: HAGMA with concurrent Metabolic Alkalosis (e.g., vomiting/diuretics) or chronic HCO₃⁻ retention.';
+                    }
+                }
+
+                deltaSummaryText = `${ratioText} (${ratioInterp})`;
+                deltaHtml = `
+                    <div class="bg-white dark:bg-navy-900 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+                        <div class="flex items-center justify-between flex-wrap gap-2">
+                            <h4 class="text-sm font-bold text-navy-900 dark:text-white flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full bg-purple-500"></span>
+                                <span>${dict.res_delta_delta}</span>
+                            </h4>
+                            <span class="font-mono font-extrabold text-base px-3 py-1 rounded-xl bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800">
+                                Δ/Δ = ${ratioText}
+                            </span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3 text-xs font-mono">
+                            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-navy-950 border border-slate-200/70 dark:border-slate-800">
+                                <span class="text-slate-400 block">ΔAG (Corr.AG - 12)</span>
+                                <strong class="text-sm text-slate-800 dark:text-slate-100">${deltaAG.toFixed(1)} mEq/L</strong>
+                            </div>
+                            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-navy-950 border border-slate-200/70 dark:border-slate-800">
+                                <span class="text-slate-400 block">ΔHCO₃⁻ (24 - HCO₃⁻)</span>
+                                <strong class="text-sm text-slate-800 dark:text-slate-100">${deltaHCO3.toFixed(1)} mEq/L</strong>
+                            </div>
+                        </div>
+                        <p class="text-sm text-slate-700 dark:text-slate-200 bg-slate-50 dark:bg-navy-950 p-3.5 rounded-xl border border-slate-200/80 dark:border-slate-800 leading-relaxed">
+                            ${ratioInterp}
+                        </p>
+                    </div>
+                `;
+            }
+
+            // Build Structured Vertical Point-by-Point SOAP Note String for Advanced ABG
+            const expCompSummaryLines = compBlocks.map(cb => `${cb.title}: ${cb.expectedRange} (${cb.badge})`);
+            const advSoapLines = isID
+                ? [
+                    `[INTERPRETASI AGD LANJUTAN - ABG Pro Clinical]`,
+                    ``,
+                    `Lab :`,
+                    `pH ${ph.toFixed(2)} | PaCO2 ${paco2} mmHg | HCO3- ${hco3} mEq/L | Na ${na} | Cl ${cl} | Alb ${alb.toFixed(1)} g/dL`,
+                    ``,
+                    `Diagnosis Primer :`,
+                    `${core.disorder}${secondaryDisorderNote ? ' ' + secondaryDisorderNote : ''}`,
+                    ``,
+                    `Status Kompensasi :`,
+                    `${core.compensation}`,
+                    ...(expCompSummaryLines.length > 0 ? [``, `Expected Compensation :`, ...expCompSummaryLines] : []),
+                    ``,
+                    `Anion Gap & Koreksi Albumin :`,
+                    `AG: ${rawAG.toFixed(1)} mEq/L | Corrected AG (Figge): ${correctedAG.toFixed(1)} mEq/L (${isHighAG ? 'High Anion Gap' : 'Normal Anion Gap'})`,
+                    ...(deltaSummaryText ? [``, `Delta-Delta Ratio (ΔAG/ΔHCO3) :`, `${deltaSummaryText}`] : []),
+                    ``,
+                    `Ringkasan :`,
+                    `${core.summary}`
+                  ]
+                : [
+                    `[ADVANCED ABG INTERPRETATION - ABG Pro Clinical]`,
+                    ``,
+                    `Lab :`,
+                    `pH ${ph.toFixed(2)} | PaCO2 ${paco2} mmHg | HCO3- ${hco3} mEq/L | Na ${na} | Cl ${cl} | Alb ${alb.toFixed(1)} g/dL`,
+                    ``,
+                    `Primary Diagnosis :`,
+                    `${core.disorder}${secondaryDisorderNote ? ' ' + secondaryDisorderNote : ''}`,
+                    ``,
+                    `Compensation Status :`,
+                    `${core.compensation}`,
+                    ...(expCompSummaryLines.length > 0 ? [``, `Expected Compensation :`, ...expCompSummaryLines] : []),
+                    ``,
+                    `Anion Gap & Albumin Correction :`,
+                    `AG: ${rawAG.toFixed(1)} mEq/L | Corrected AG (Figge): ${correctedAG.toFixed(1)} mEq/L (${isHighAG ? 'High Anion Gap' : 'Normal Anion Gap'})`,
+                    ...(deltaSummaryText ? [``, `Delta-Delta Ratio (ΔAG/ΔHCO3) :`, `${deltaSummaryText}`] : []),
+                    ``,
+                    `Summary :`,
+                    `${core.summary}`
+                  ];
+
+            lastSoapSummary = advSoapLines.join('\n');
+
+            const colorMap = {
+                emerald: 'from-emerald-600 to-teal-700',
+                rose: 'from-rose-600 to-red-700',
+                amber: 'from-amber-500 to-orange-600',
+                sky: 'from-sky-600 to-blue-700'
+            };
+
+            const compCardsHtml = compBlocks.map(cb => `
+                <div class="p-4 rounded-xl bg-slate-50 dark:bg-navy-950 border ${cb.isMatch ? 'border-emerald-200 dark:border-emerald-800/70' : 'border-amber-200 dark:border-amber-800/70'} space-y-2">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-xs font-bold text-navy-900 dark:text-white">${cb.title}</span>
+                        <span class="px-2.5 py-0.5 rounded-lg text-[11px] font-bold ${cb.isMatch ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300' : 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300'}">${cb.badge}</span>
+                    </div>
+                    <p class="text-[11px] font-mono text-slate-500 dark:text-slate-400">${cb.formula}</p>
+                    <div class="flex flex-wrap gap-4 text-xs pt-1">
+                        <div><span class="text-slate-400">Expected:</span> <strong class="font-mono text-teal-700 dark:text-teal-300">${cb.expectedRange}</strong></div>
+                        <div><span class="text-slate-400">Measured:</span> <strong class="font-mono text-slate-800 dark:text-white">${cb.measured}</strong></div>
+                    </div>
+                    <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed pt-1">${cb.detail}</p>
+                </div>
+            `).join('');
+
+            const container = document.getElementById('advResultContainer');
+            container.innerHTML = `
+                <div class="bg-white dark:bg-navy-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-md overflow-hidden">
+                    <div class="bg-gradient-to-r ${colorMap[core.severityColor]} p-4 sm:p-5 text-white">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div>
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-white/80">${dict.res_primary_disorder}</span>
+                                <h3 class="text-xl sm:text-2xl font-extrabold mt-0.5">
+                                    ${core.disorder}
+                                    ${secondaryDisorderNote ? `<span class="block sm:inline text-sm sm:text-base font-bold text-amber-200 mt-1 sm:mt-0 sm:ml-2">${secondaryDisorderNote}</span>` : ''}
+                                </h3>
+                            </div>
+                            <button type="button" onclick="copySoapToClipboard()" class="self-start sm:self-center px-3.5 py-2 rounded-xl bg-white text-navy-900 hover:bg-slate-100 active:scale-95 text-xs font-bold shadow flex items-center gap-1.5 transition flex-shrink-0">
+                                <svg class="w-4 h-4 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/></svg>
+                                <span>${dict.btn_copy_soap}</span>
+                            </button>
+                        </div>
+                        <div class="mt-3 flex flex-wrap gap-2">
+                            <span class="px-3 py-1 rounded-full text-xs font-semibold bg-white/20">
+                                ${dict.res_ph_status}: <strong>${core.phLabel}</strong>
+                            </span>
+                            <span class="px-3 py-1 rounded-full text-xs font-semibold bg-white/20">
+                                ${dict.res_comp_status}: <strong>${core.compensation}</strong>
+                            </span>
+                            <span class="px-3 py-1 rounded-full text-xs font-semibold ${isHighAG ? 'bg-rose-950/60 text-rose-200 border border-rose-400/40' : 'bg-emerald-950/50 text-emerald-200'}">
+                                ${isHighAG ? 'High Anion Gap (HAGMA)' : 'Normal Anion Gap'}
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="p-4 sm:p-5">
+                        <p class="text-sm text-slate-700 dark:text-slate-200 leading-relaxed">${core.summary}</p>
+                    </div>
+                </div>
+
+                <!-- Anion Gap & Albumin Correction Card -->
+                <div class="bg-white dark:bg-navy-900 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+                    <h4 class="text-sm font-bold text-navy-900 dark:text-white flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-teal-500"></span>
+                        <span>${dict.res_anion_gap}</span>
+                    </h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-navy-950 border border-slate-200/80 dark:border-slate-800">
+                            <span class="text-xs text-slate-500 dark:text-slate-400 block">Unadjusted Anion Gap</span>
+                            <span class="text-xl font-mono font-extrabold text-navy-900 dark:text-white">${rawAG.toFixed(1)} <span class="text-xs font-normal text-slate-400">mEq/L</span></span>
+                            <span class="block text-[11px] font-mono text-slate-400 mt-0.5">${na} - (${cl} + ${hco3})</span>
+                        </div>
+                        <div class="p-3.5 rounded-xl ${isHighAG ? 'bg-rose-50/70 dark:bg-rose-950/30 border-rose-200 dark:border-rose-800/60' : 'bg-emerald-50/70 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-800/60'} border">
+                            <span class="text-xs font-semibold ${isHighAG ? 'text-rose-700 dark:text-rose-300' : 'text-emerald-700 dark:text-emerald-300'} block">Albumin-Corrected AG (Figge)</span>
+                            <span class="text-xl font-mono font-extrabold ${isHighAG ? 'text-rose-700 dark:text-rose-300' : 'text-emerald-700 dark:text-emerald-300'}">${correctedAG.toFixed(1)} <span class="text-xs font-normal">mEq/L</span></span>
+                            <span class="block text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Albumin: ${alb.toFixed(1)} g/dL ${albRaw === '' ? '(Default)' : ''}</span>
+                        </div>
+                        <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-navy-950 border border-slate-200/80 dark:border-slate-800 flex flex-col justify-center">
+                            <span class="text-xs text-slate-500 dark:text-slate-400 block">${isID ? 'Status Anion Gap' : 'Anion Gap Status'}</span>
+                            <span class="text-sm font-bold mt-1 ${isHighAG ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'}">
+                                ${isHighAG
+                                    ? (isID ? `Meningkat (> ${agUpperLimit} mEq/L)` : `Elevated (> ${agUpperLimit} mEq/L)`)
+                                    : (isID ? `Normal (≤ ${agUpperLimit} mEq/L)` : `Normal (≤ ${agUpperLimit} mEq/L)`)}
+                            </span>
+                            ${rawAG <= agUpperLimit && correctedAG > agUpperLimit ? `<span class="text-[11px] font-semibold text-amber-600 dark:text-amber-400 mt-1">${isID ? '⚠️ HAGMA terungkap setelah koreksi albumin!' : '⚠️ HAGMA unmasked after albumin correction!'}</span>` : ''}
+                        </div>
+                    </div>
+                </div>
+
+                ${deltaHtml}
+
+                ${compBlocks.length > 0 ? `
+                <div class="bg-white dark:bg-navy-900 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+                    <h4 class="text-sm font-bold text-navy-900 dark:text-white flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span>
+                        <span>${dict.res_expected_comp}</span>
+                    </h4>
+                    <div class="space-y-3">
+                        ${compCardsHtml}
+                    </div>
+                </div>
+                ` : ''}
+
+                <!-- Visual Gauges -->
+                <div class="bg-white dark:bg-navy-900 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+                    <h4 class="text-sm font-bold text-navy-900 dark:text-white">${dict.res_visual_gauge}</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        ${renderVisualGauge('pH', ph, '', 7.35, 7.45, 7.00, 7.80)}
+                        ${renderVisualGauge('PaCO₂', paco2, 'mmHg', 35, 45, 10, 90)}
+                        ${renderVisualGauge('HCO₃⁻', hco3, 'mEq/L', 22, 26, 5, 45)}
+                        ${renderVisualGauge('Corrected Anion Gap', parseFloat(correctedAG.toFixed(1)), 'mEq/L', 4, agUpperLimit, 0, 35)}
+                    </div>
+                </div>
+
+                <!-- Structured Medical Record Preview -->
+                <div class="bg-white dark:bg-navy-900 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-2.5">
+                    <div class="flex items-center justify-between flex-wrap gap-2">
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">${dict.res_soap_preview}</h4>
+                        <button type="button" onclick="copySoapToClipboard()" class="px-3 py-1.5 rounded-xl bg-teal-50 dark:bg-teal-950/60 text-teal-700 dark:text-teal-300 hover:bg-teal-100 dark:hover:bg-teal-900/60 text-xs font-bold flex items-center gap-1.5 transition">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                            <span>${dict.btn_copy_soap}</span>
+                        </button>
+                    </div>
+                    <pre class="text-xs font-mono text-slate-700 dark:text-slate-300 whitespace-pre-wrap leading-relaxed bg-slate-50 dark:bg-navy-950 p-3.5 rounded-xl border border-slate-200/80 dark:border-slate-800">${lastSoapSummary}</pre>
+                </div>
+            `;
+            container.classList.remove('hidden');
+        }
+
+        function clearAdvancedABG() {
+            ['adv_ph', 'adv_paco2', 'adv_hco3', 'adv_na', 'adv_cl', 'adv_alb'].forEach(id => {
+                document.getElementById(id).value = '';
+            });
+            document.getElementById('advResultContainer').classList.add('hidden');
+            showToast(i18n[currentLang].toast_cleared, 'info');
+        }
+
+        // --- ROBUST CLIPBOARD COPY (MODERN API + IFRAME-SAFE FALLBACK) ---
+        function fallbackCopyText(text) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.setAttribute('readonly', '');
+            textarea.style.position = 'fixed';
+            textarea.style.top = '0';
+            textarea.style.left = '0';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.focus();
+            textarea.select();
+            let copied = false;
+            try {
+                copied = document.execCommand('copy');
+            } catch (e) {
+                copied = false;
+            }
+            document.body.removeChild(textarea);
+            return copied;
+        }
+
+        function copySoapToClipboard() {
+            if (!lastSoapSummary) return;
+
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(lastSoapSummary)
+                    .then(() => {
+                        showToast(i18n[currentLang].toast_copied, 'success');
+                    })
+                    .catch(() => {
+                        if (fallbackCopyText(lastSoapSummary)) {
+                            showToast(i18n[currentLang].toast_copied, 'success');
+                        } else {
+                            showToast(currentLang === 'id' ? 'Gagal menyalin teks.' : 'Failed to copy text.', 'error');
+                        }
+                    });
+            } else {
+                if (fallbackCopyText(lastSoapSummary)) {
+                    showToast(i18n[currentLang].toast_copied, 'success');
+                } else {
+                    showToast(currentLang === 'id' ? 'Gagal menyalin teks.' : 'Failed to copy text.', 'error');
+                }
+            }
+        }
+    </script>
+    <!-- PWA: service worker + tombol install -->
+    <button id="pwaInstallBtn" type="button" hidden
+        class="fixed bottom-24 md:bottom-6 right-4 z-50 px-4 py-2.5 rounded-full bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold shadow-xl">
+        Install Aplikasi
+    </button>
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js').catch(err => console.warn('SW gagal:', err));
+            });
+        }
+        let deferredInstall = null;
+        const pwaBtn = document.getElementById('pwaInstallBtn');
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredInstall = e;
+            pwaBtn.hidden = false;
+        });
+        pwaBtn.addEventListener('click', async () => {
+            if (!deferredInstall) return;
+            deferredInstall.prompt();
+            await deferredInstall.userChoice;
+            deferredInstall = null;
+            pwaBtn.hidden = true;
+        });
+        window.addEventListener('appinstalled', () => { pwaBtn.hidden = true; });
+    </script>
+</body>
+</html>
