@@ -1,0 +1,68 @@
+<svg width="200" height="200" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <radialGradient id="hdrMedalBg" cx="40%" cy="35%" r="65%">
+                                <stop offset="0%" stop-color="#ffffff"/>
+                                <stop offset="75%" stop-color="#f1f5f9"/>
+                                <stop offset="100%" stop-color="#cbd5e1"/>
+                            </radialGradient>
+                            <linearGradient id="hdrCobaltGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#2563eb"/>
+                                <stop offset="50%" stop-color="#1d4ed8"/>
+                                <stop offset="100%" stop-color="#1e3a8a"/>
+                            </linearGradient>
+                            <linearGradient id="hdrTealWave" x1="0%" y1="0%" x2="100%" y2="0%">
+                                <stop offset="0%" stop-color="#14b8a6"/>
+                                <stop offset="50%" stop-color="#2dd4bf"/>
+                                <stop offset="100%" stop-color="#0d9488"/>
+                            </linearGradient>
+                            <radialGradient id="hdrBloodDrop" cx="38%" cy="32%" r="68%">
+                                <stop offset="0%" stop-color="#ef4444"/>
+                                <stop offset="45%" stop-color="#b91c1c"/>
+                                <stop offset="85%" stop-color="#7f1d1d"/>
+                                <stop offset="100%" stop-color="#450a0a"/>
+                            </radialGradient>
+                            <filter id="hdrEmboss" x="-15%" y="-15%" width="130%" height="130%">
+                                <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#0f172a" flood-opacity="0.32"/>
+                            </filter>
+                        </defs>
+
+                        <!-- White Circular Medallion -->
+                        <circle cx="100" cy="100" r="96" fill="url(#hdrMedalBg)" stroke="#e2e8f0" stroke-width="2"/>
+                        <!-- 3D Cobalt-Blue Rim -->
+                        <circle cx="100" cy="100" r="88" fill="none" stroke="url(#hdrCobaltGrad)" stroke-width="7.5" filter="url(#hdrEmboss)"/>
+                        <circle cx="100" cy="100" r="84.5" fill="none" stroke="#60a5fa" stroke-width="1" opacity="0.6"/>
+
+                        <!-- Turquoise Pulse / ECG Wave with Circuit Nodes -->
+                        <g filter="url(#hdrEmboss)">
+                            <path d="M46 57 H64 L71 45 L77 65 L86 57 H91 L98 33 L106 72 L114 43 L121 57 H130 L135 49 L140 62 L145 57 H156"
+                                  stroke="url(#hdrTealWave)" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <circle cx="46" cy="57" r="5" fill="#14b8a6" stroke="#0f766e" stroke-width="1.5"/>
+                            <circle cx="46" cy="57" r="2" fill="#ffffff"/>
+                            <circle cx="77" cy="65" r="4.5" fill="#14b8a6" stroke="#0f766e" stroke-width="1.5"/>
+                            <circle cx="77" cy="65" r="1.8" fill="#ffffff"/>
+                            <circle cx="135" cy="49" r="4.5" fill="#14b8a6" stroke="#0f766e" stroke-width="1.5"/>
+                            <circle cx="135" cy="49" r="1.8" fill="#ffffff"/>
+                            <circle cx="140" cy="62" r="4" fill="#14b8a6" stroke="#0f766e" stroke-width="1.5"/>
+                            <circle cx="156" cy="57" r="5" fill="#14b8a6" stroke="#0f766e" stroke-width="1.5"/>
+                            <circle cx="156" cy="57" r="2" fill="#ffffff"/>
+                        </g>
+
+                        <!-- Bold Royal-Blue Typography: ABG PRO CLINICAL -->
+                        <g filter="url(#hdrEmboss)">
+                            <text x="100" y="114" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-weight="900" font-size="54" letter-spacing="1.5" fill="url(#hdrCobaltGrad)" stroke="#1e3a8a" stroke-width="0.8">ABG</text>
+                        </g>
+                        <g filter="url(#hdrEmboss)">
+                            <text x="100" y="135" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-weight="800" font-size="16.5" letter-spacing="1.4" fill="url(#hdrCobaltGrad)">PRO CLINICAL</text>
+                        </g>
+
+                        <!-- Glossy Ruby-Red Blood Drop with Blue Outline -->
+                        <g filter="url(#hdrEmboss)">
+                            <path d="M100 143 C100 143 85 160.5 85 170.5 C85 178.8 91.7 185.5 100 185.5 C108.3 185.5 115 178.8 115 170.5 C115 160.5 100 143 100 143 Z"
+                                  fill="url(#hdrBloodDrop)" stroke="url(#hdrCobaltGrad)" stroke-width="3.2" stroke-linejoin="round"/>
+                            <path d="M97 151 C93 157 90 163 90.5 169 C92.5 166 95.5 163.5 98.5 162 Z" fill="#ffffff" opacity="0.65"/>
+                            <path d="M94 173 L100 177 L106 172" stroke="#fca5a5" stroke-width="1.2" stroke-linecap="round" opacity="0.7"/>
+                            <circle cx="94" cy="173" r="1.5" fill="#fecaca"/>
+                            <circle cx="100" cy="177" r="1.5" fill="#fecaca"/>
+                            <circle cx="106" cy="172" r="1.5" fill="#fecaca"/>
+                        </g>
+                    </svg>
